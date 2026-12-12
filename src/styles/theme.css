@@ -20,9 +20,9 @@
   --radius-sm: 3px;
   --container-width: 1200px;
 
-  --font-display: 'Rajdhani', 'Inter', sans-serif;
+  --font-display: 'Rajdhani', 'Manrope', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 * {
@@ -165,20 +165,7 @@ img {
 }
 
 .tactical-grid-layer {
-  position: absolute;
-  inset: -24px;
-  background-image: linear-gradient(
-      to right,
-      rgba(242, 244, 245, 0.03) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(242, 244, 245, 0.03) 1px,
-      transparent 1px
-    );
-  background-size: 56px 56px;
-  transform: translate3d(var(--grid-x), var(--grid-y), 0);
+  display: none;
 }
 
 .tactical-scanlines {
@@ -452,8 +439,11 @@ img {
   transition: border-color 180ms ease, background-color 180ms ease;
 }
 
-.tactical-panel:hover,
-.surface-card:hover {
+.mission-card:hover,
+.cert-card:hover,
+.timeline-card:hover,
+.education-card:hover,
+.contact-detail-row:hover {
   border-color: var(--border-highlight);
 }
 
@@ -468,7 +458,10 @@ img {
   transition: opacity 180ms ease, width 180ms ease, height 180ms ease;
 }
 
-.tactical-panel:hover .hud-bracket {
+.mission-card:hover .hud-bracket,
+.cert-card:hover .hud-bracket,
+.timeline-card:hover .hud-bracket,
+.education-card:hover .hud-bracket {
   opacity: 1;
   width: 13px;
   height: 13px;
@@ -934,7 +927,6 @@ img {
   flex-direction: column;
   padding: 16px 18px;
   border: 1px solid var(--border-primary);
-  border-left: 2px solid var(--accent-primary);
   background-color: var(--panel-primary);
 }
 

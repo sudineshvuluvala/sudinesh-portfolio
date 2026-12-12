@@ -20,7 +20,7 @@ const profile = {
   aboutParagraphs: [
     'I am a Computer Science and Engineering graduate (B.Tech, 2026) from SVR Engineering College (affiliated to JNTU Anantapur) with a focus on Python development, full-stack web applications, cybersecurity, and applied machine learning.',
     'Through five internships across cybersecurity, ethical hacking, and web/mobile application development, I have built practical experience in vulnerability assessment, network security, relational database design, and building Django and Flask web applications.',
-    'I enjoy turning complex technical requirements into clean, reliable software—whether that means designing normalized SQL schemas, implementing role-based backend portals, or experimenting with ensemble machine learning classifiers.',
+    'I enjoy turning complex technical requirements into clean, reliable software, whether that means designing normalized SQL schemas, implementing role-based backend portals, or experimenting with ensemble machine learning classifiers.',
   ],
   navigation: [
     { code: '01', label: 'DOSSIER', path: '/' },

@@ -31,7 +31,7 @@ const FAQ_ITEMS = [
     id: 'projects',
     question: 'Are your featured projects available to inspect on GitHub?',
     answer:
-      'Yes. All eight featured projects—including the Android Malware Detection system, AI-Powered Customer Support & Helpdesk, Smart Placement & Internship Portal, SmartCart, and Flight Reservation SQL system—have public source repositories linked directly on the Projects page.',
+      'Yes. All eight featured projects, including the Android Malware Detection system, AI-Powered Customer Support & Helpdesk, Smart Placement & Internship Portal, SmartCart, and Flight Reservation SQL system, have public source repositories linked directly on the Projects page.',
   },
 ];
 
