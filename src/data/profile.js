@@ -41,21 +41,21 @@ const profile = {
     downloadCV: 'DOWNLOAD RESUME',
     previewCV: 'PREVIEW RESUME',
     home: 'DOSSIER',
-    aboutEyebrow: '// OPERATOR DOSSIER',
+    aboutEyebrow: '// S.H.I.E.L.D. AGENT DOSSIER',
     aboutTitle: 'BACKGROUND & TECHNICAL FOCUS',
-    skillsEyebrow: '// TACTICAL LOADOUT',
+    skillsEyebrow: '// IRON LEGION ARSENAL',
     skillsTitle: 'SKILLS & TECHNOLOGY MATRIX',
     skillsDescription:
       'Verified programming languages, web frameworks, databases, machine learning libraries, and security tools.',
-    projectsEyebrow: '// MISSION ARCHIVE',
-    projectsTitle: 'GITHUB PROJECT SHOWCASE',
+    projectsEyebrow: '// AVENGERS INITIATIVE',
+    projectsTitle: 'CLASSIFIED MISSIONS & GITHUB ARCHIVE',
     projectsDescription:
       'Real full-stack applications, machine learning workflows, and relational database systems from my GitHub repositories.',
-    experienceEyebrow: '// SERVICE RECORD',
+    experienceEyebrow: '// S.H.I.E.L.D. FIELD RECORD',
     experienceTitle: 'INTERNSHIPS & FIELD TRAINING',
     experienceDescription:
       'Hands-on internship experiences across cybersecurity, ethical hacking, and application development.',
-    educationEyebrow: '// ACADEMIC TRAINING',
+    educationEyebrow: '// ACADEMY & CLEARANCES',
     educationTitle: 'EDUCATION & FOUNDATION',
     educationDescription:
       'Formal Computer Science & Engineering education and academic progression.',

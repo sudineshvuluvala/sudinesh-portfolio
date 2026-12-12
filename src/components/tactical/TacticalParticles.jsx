@@ -106,7 +106,7 @@ export default function TacticalParticles() {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fillStyle = p.isGold
-            ? 'rgba(198, 161, 91, 0.45)'
+            ? 'rgba(0, 212, 255, 0.48)'
             : 'rgba(233, 237, 241, 0.24)';
           ctx.fill();
 
@@ -123,7 +123,7 @@ export default function TacticalParticles() {
                 ctx.lineTo(q.x, q.y);
                 ctx.strokeStyle =
                   p.isGold || q.isGold
-                    ? `rgba(198, 161, 91, ${alpha.toFixed(3)})`
+                    ? `rgba(0, 212, 255, ${alpha.toFixed(3)})`
                     : `rgba(166, 176, 186, ${alpha.toFixed(3)})`;
                 ctx.lineWidth = 0.7;
                 ctx.stroke();
@@ -145,7 +145,7 @@ export default function TacticalParticles() {
           }
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, 1.5, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(198, 161, 91, ${sp.life.toFixed(2)})`;
+          ctx.fillStyle = `rgba(226, 54, 54, ${sp.life.toFixed(2)})`;
           ctx.fill();
         }
       }
