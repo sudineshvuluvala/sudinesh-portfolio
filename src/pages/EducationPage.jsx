@@ -1,4 +1,19 @@
+import profile from '../data/profile.js';
+import usePageMeta from '../hooks/usePageMeta.js';
 import PageHeader from '../components/PageHeader.jsx';
 import Education from '../components/Education.jsx';
-import profile from '../data/profile.js';
-export default function EducationPage() { return <><PageHeader {...profile.pageHeaders.education} /><Education /></>; }
+
+export default function EducationPage() {
+  usePageMeta({
+    title: `Education | ${profile.name}`,
+    description: profile.pageHeaders.education.subtitle,
+    path: '/education',
+  });
+
+  return (
+    <>
+      <PageHeader {...profile.pageHeaders.education} />
+      <Education />
+    </>
+  );
+}

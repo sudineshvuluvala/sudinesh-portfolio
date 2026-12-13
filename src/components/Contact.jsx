@@ -1,507 +1,303 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import profile from '../data/profile.js';
 import SectionTitle from './SectionTitle.jsx';
+import Icon from './Icon.jsx';
 import { sendContactEmail } from '../services/emailService.js';
 
-const INITIAL_FORM_DATA = {
+const INITIAL_FORM = {
   name: '',
   email: '',
   subject: '',
   message: '',
+  website: '',
 };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const COOLDOWN_MS = 15000;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function Contact() {
-  const [formData, setFormData] = useState(INITIAL_FORM_DATA);
-  const [honeypot, setHoneypot] = useState('');
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [copiedField, setCopiedField] = useState('');
-  const [showDraftPreview, setShowDraftPreview] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [cooldownUntil, setCooldownUntil] = useState(0);
-  const [cooldownLeft, setCooldownLeft] = useState(0);
-  const [txState, setTxState] = useState({ status: 'idle', detail: '' });
-  const lastSubmittedHashRef = useRef('');
+  const [formData, setFormData] = useState(INITIAL_FORM);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState('idle');
+  const [statusMessage, setStatusMessage] = useState('');
+  const lastSubmittedRef = useRef(0);
 
-  useEffect(() => {
-    if (!cooldownUntil) return undefined;
-    const tick = () => {
-      const remaining = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
-      setCooldownLeft(remaining);
-      if (remaining === 0) setCooldownUntil(0);
-    };
-    tick();
-    const timer = window.setInterval(tick, 500);
-    return () => window.clearInterval(timer);
-  }, [cooldownUntil]);
+  const validateForm = (data) => {
+    const nextErrors = {};
+    const name = data.name.trim();
+    const email = data.email.trim();
+    const subject = data.subject.trim();
+    const message = data.message.trim();
 
-  const updateField = (event) => {
-    const { name, value } = event.target;
-    setFormData((current) => ({ ...current, [name]: value }));
-    if (fieldErrors[name]) {
-      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
+    if (!name) nextErrors.name = 'Full name is required.';
+    else if (name.length > 100) nextErrors.name = 'Name must be 100 characters or fewer.';
+
+    if (!email) nextErrors.email = 'Email address is required.';
+    else if (!EMAIL_REGEX.test(email)) nextErrors.email = 'Please enter a valid email address.';
+    else if (email.length > 120) nextErrors.email = 'Email must be 120 characters or fewer.';
+
+    if (!subject) nextErrors.subject = 'Subject is required.';
+    else if (subject.length > 140) nextErrors.subject = 'Subject must be 140 characters or fewer.';
+
+    if (!message) nextErrors.message = 'Message cannot be empty.';
+    else if (message.length > 3000) nextErrors.message = 'Message must be 3000 characters or fewer.';
+
+    return nextErrors;
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
-    if (txState.status !== 'idle') {
-      setTxState({ status: 'idle', detail: '' });
+    if (status === 'success' || status === 'error') {
+      setStatus('idle');
+      setStatusMessage('');
     }
   };
 
-  const copyValue = (key, text) => {
-    navigator.clipboard?.writeText(text);
-    setCopiedField(key);
-    window.setTimeout(() => setCopiedField(''), 2000);
-  };
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (status === 'sending') return;
 
-  const validateForm = () => {
-    const errors = {};
-    const name = formData.name.trim();
-    const email = formData.email.trim();
-    const subject = formData.subject.trim();
-    const message = formData.message.trim();
-
-    if (!name) {
-      errors.name = 'Full name is required.';
-    } else if (name.length > 100) {
-      errors.name = 'Name must be 100 characters or fewer.';
-    }
-
-    if (!email) {
-      errors.email = 'Email address is required.';
-    } else if (!EMAIL_PATTERN.test(email) || email.length > 254) {
-      errors.email = 'Please enter a valid email address.';
-    }
-
-    if (!subject) {
-      errors.subject = 'Subject is required.';
-    } else if (subject.length > 150) {
-      errors.subject = 'Subject must be 150 characters or fewer.';
-    }
-
-    if (!message) {
-      errors.message = 'Message cannot be empty.';
-    } else if (message.length > 5000) {
-      errors.message = 'Message must be 5000 characters or fewer.';
-    }
-
-    return errors;
-  };
-
-  const formatMessageBody = () =>
-    [
-      `Name: ${formData.name.trim() || 'Visitor'}`,
-      `Email: ${formData.email.trim() || 'Not provided'}`,
-      `Subject: ${formData.subject.trim() || 'General Inquiry'}`,
-      '',
-      formData.message.trim() || '[Your message here]',
-    ].join('\n');
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (submitting) return;
-
-    // Silent honeypot check for automated spam bots
-    if (honeypot.trim()) {
+    if (formData.website.trim() !== '') {
+      setStatus('error');
+      setStatusMessage('Unable to send message. Please email me directly.');
       return;
     }
 
-    const errors = validateForm();
-    if (Object.keys(errors).length > 0) {
-      setFieldErrors(errors);
-      setTxState({
-        status: 'validation',
-        detail: 'Please complete all required fields with valid information.',
-      });
+    const validationErrors = validateForm(formData);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setStatus('error');
+      setStatusMessage('Please complete all required fields with valid information.');
       return;
     }
 
-    if (cooldownLeft > 0) {
-      setTxState({
-        status: 'validation',
-        detail: `Please wait ${cooldownLeft}s before sending another transmission.`,
-      });
+    const now = Date.now();
+    if (now - lastSubmittedRef.current < COOLDOWN_MS) {
+      setStatus('error');
+      setStatusMessage('Please wait a few seconds before sending another message.');
       return;
     }
 
-    const payloadHash = `${formData.name.trim()}|${formData.email.trim()}|${formData.subject.trim()}|${formData.message.trim()}`;
-    if (payloadHash === lastSubmittedHashRef.current) {
-      setTxState({
-        status: 'validation',
-        detail: 'This exact message was already transmitted. Modify your message to send again.',
-      });
-      return;
-    }
-
-    setSubmitting(true);
-    setFieldErrors({});
-    setTxState({ status: 'sending', detail: '' });
+    setErrors({});
+    setStatus('sending');
+    setStatusMessage('');
 
     try {
-      await sendContactEmail(formData);
-      lastSubmittedHashRef.current = payloadHash;
-      setFormData(INITIAL_FORM_DATA);
-      setCooldownUntil(Date.now() + COOLDOWN_MS);
-      setTxState({ status: 'success', detail: '' });
-    } catch (error) {
-      let detail = '';
-      if (error?.status === 429) {
-        detail = 'Rate limit reached. Please wait a moment before retrying.';
-      } else if (error?.code === 'CONFIG_MISSING') {
-        detail = 'Email service configuration is missing.';
+      await sendContactEmail({
+        name: formData.name,
+        email: formData.email,
+        subject: formData.subject,
+        message: formData.message,
+      });
+
+      lastSubmittedRef.current = Date.now();
+      setFormData(INITIAL_FORM);
+      setStatus('success');
+      setStatusMessage(
+        'Message sent. Thank you for reaching out — I will reply as soon as possible.'
+      );
+    } catch (err) {
+      if (import.meta.env.DEV) {
+        console.error('[EmailJS]', err?.message || 'Submission failed');
       }
-      setTxState({ status: 'error', detail });
-    } finally {
-      setSubmitting(false);
+      setStatus('error');
+      setStatusMessage(
+        'Could not send automatically right now. Please try again or use the direct email link below.'
+      );
     }
   };
 
-  const handleCopyDraft = () => {
-    const draft = `To: ${profile.email}\nSubject: Contact Us: ${
-      formData.subject.trim() || 'Inquiry'
-    }\n\n${formatMessageBody()}`;
-    copyValue('draft', draft);
-  };
+  const mailtoHref = `mailto:${profile.email}?subject=${encodeURIComponent(
+    formData.subject || 'Portfolio Inquiry'
+  )}&body=${encodeURIComponent(
+    formData.message ? `${formData.message}\n\nFrom: ${formData.name} (${formData.email})` : ''
+  )}`;
 
   return (
     <section id="contact" className="section-padding">
       <div className="container">
-        <div className="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
-          <SectionTitle
-            eyebrow="// DATA TRANSMISSION"
-            title={profile.contact.heading}
-            description={profile.contact.description}
-          />
+        <SectionTitle
+          eyebrow={profile.copy.contactEyebrow}
+          title={profile.copy.contactTitle}
+          description={profile.copy.contactDescription}
+        />
 
-          <div className="comms-waveform" aria-hidden="true">
-            <span className="mono-label me-2">
-              {submitting ? 'SIGNAL: TRANSMITTING' : 'SIGNAL: READY'}
-            </span>
-            <span className="wave-bar" />
-            <span className="wave-bar" />
-            <span className="wave-bar" />
-            <span className="wave-bar" />
-            <span className="wave-bar" />
-          </div>
-        </div>
+        <div className="contact-grid">
+          <div className="tactical-panel p-4 d-grid gap-3 align-content-start">
+            <span className="mono-label arc-text">// Direct details</span>
 
-        <div className="row g-4">
-          <div className="col-lg-5">
-            <div className="tactical-panel contact-info-panel h-100">
-              <span className="hud-bracket tl" aria-hidden="true" />
-              <span className="hud-bracket br" aria-hidden="true" />
-              <h3 className="h4 mb-2">DIRECT CHANNELS</h3>
-              <p className="mb-4">
-                Open to entry-level roles in Python Development, Full-Stack Engineering,
-                Cybersecurity, and Machine Learning.
-              </p>
-
-              <div className="contact-channel-list">
-                <div className="contact-detail-card">
-                  <a className="contact-detail-main" href={`mailto:${profile.email}`}>
-                    <span className="contact-detail-icon">
-                      <i className="bi bi-envelope" aria-hidden="true" />
-                    </span>
-                    <span>
-                      <small>EMAIL</small>
-                      <strong>{profile.email}</strong>
-                    </span>
-                  </a>
-                  <button
-                    type="button"
-                    className="copy-mini-btn"
-                    onClick={() => copyValue('email', profile.email)}
-                  >
-                    {copiedField === 'email' ? 'COPIED' : 'COPY'}
-                  </button>
-                </div>
-
-                <div className="contact-detail-card">
-                  <a
-                    className="contact-detail-main"
-                    href={`tel:${profile.phone.replace(/\s/g, '')}`}
-                  >
-                    <span className="contact-detail-icon">
-                      <i className="bi bi-telephone" aria-hidden="true" />
-                    </span>
-                    <span>
-                      <small>PHONE</small>
-                      <strong>{profile.phone}</strong>
-                    </span>
-                  </a>
-                  <button
-                    type="button"
-                    className="copy-mini-btn"
-                    onClick={() => copyValue('phone', profile.phone)}
-                  >
-                    {copiedField === 'phone' ? 'COPIED' : 'COPY'}
-                  </button>
-                </div>
-
-                <div className="contact-detail-card">
-                  <div className="contact-detail-main">
-                    <span className="contact-detail-icon">
-                      <i className="bi bi-geo-alt" aria-hidden="true" />
-                    </span>
-                    <span>
-                      <small>LOCATION</small>
-                      <strong>{profile.location}</strong>
-                    </span>
-                  </div>
-                </div>
+            <a href={`mailto:${profile.email}`} className="contact-detail-row">
+              <Icon name="mail" size={18} />
+              <div>
+                <div className="mono-label">Email</div>
+                <div>{profile.email}</div>
               </div>
+            </a>
 
-              <div className="contact-social-row">
-                <a
-                  href={profile.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-outline-light btn-sm"
-                >
-                  <i className="bi bi-github me-2" aria-hidden="true" />
-                  GITHUB
-                </a>
-                <a
-                  href={profile.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-outline-light btn-sm"
-                >
-                  <i className="bi bi-linkedin me-2" aria-hidden="true" />
-                  LINKEDIN
-                </a>
+            <a href="tel:+917661020602" className="contact-detail-row">
+              <Icon name="phone" size={18} />
+              <div>
+                <div className="mono-label">Phone</div>
+                <div>{profile.phone}</div>
               </div>
+            </a>
+
+            <div className="contact-detail-row">
+              <Icon name="pin" size={18} />
+              <div>
+                <div className="mono-label">Location</div>
+                <div>{profile.location}</div>
+              </div>
+            </div>
+
+            <div className="d-flex flex-wrap gap-2 pt-2">
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline-light btn-sm"
+              >
+                <Icon name="github" size={15} />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline-light btn-sm"
+              >
+                <Icon name="linkedin" size={15} />
+                <span>LinkedIn</span>
+              </a>
             </div>
           </div>
 
-          <div className="col-lg-7">
-            <form
-              className="tactical-panel contact-form h-100"
-              onSubmit={handleSubmit}
-              noValidate
-            >
-              <span className="hud-bracket tl" aria-hidden="true" />
-              <span className="hud-bracket br" aria-hidden="true" />
+          <form
+            className="tactical-panel p-4"
+            onSubmit={handleSubmit}
+            noValidate
+            aria-label="Contact form"
+          >
+            <div style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }} aria-hidden="true">
+              <label htmlFor="contact-website">Website</label>
+              <input
+                id="contact-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={formData.website}
+                onChange={handleChange}
+              />
+            </div>
 
-              {submitting && (
-                <div className="comms-scan-bar" aria-hidden="true" />
-              )}
-
-              <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                <h3 className="h4 mb-0">{profile.copy.sendMessage}</h3>
-                <button
-                  type="button"
-                  className="btn btn-outline-light btn-sm"
-                  onClick={() => setShowDraftPreview((prev) => !prev)}
-                >
-                  {showDraftPreview ? 'EDIT FORM' : 'PREVIEW'}
-                </button>
-              </div>
-              <p className="mb-4">
-                Transmissions are delivered directly to {profile.email} with your address
-                set as Reply-To.
-              </p>
-
-              {/* Honeypot field for spam bots */}
-              <div className="visually-hidden" aria-hidden="true">
-                <label htmlFor="contact-company">Company</label>
+            <div className="row g-3">
+              <div className="col-md-6">
+                <label className="form-label" htmlFor="contact-name">
+                  Full name
+                </label>
                 <input
-                  id="contact-company"
-                  name="company"
+                  id="contact-name"
+                  name="name"
                   type="text"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={honeypot}
-                  onChange={(e) => setHoneypot(e.target.value)}
+                  maxLength={100}
+                  className={`form-control ${errors.name ? 'is-invalid-tactical' : ''}`}
+                  value={formData.name}
+                  onChange={handleChange}
+                  disabled={status === 'sending'}
+                  required
                 />
+                {errors.name && <span className="field-error-text">{errors.name}</span>}
               </div>
 
-              {showDraftPreview ? (
-                <div className="draft-preview-box mb-3">
-                  <div className="draft-preview-meta">
-                    <div>
-                      <strong>To:</strong> {profile.email}
-                    </div>
-                    <div>
-                      <strong>Reply-To:</strong> {formData.email.trim() || 'Your email'}
-                    </div>
-                    <div>
-                      <strong>Subject:</strong> Contact Us:{' '}
-                      {formData.subject.trim() || 'General Inquiry'}
-                    </div>
-                  </div>
-                  <pre className="draft-preview-body">{formatMessageBody()}</pre>
-                </div>
-              ) : (
-                <>
-                  <div className="mb-3">
-                    <span className="form-label d-block">QUICK TOPICS</span>
-                    <div className="filter-bar mb-2">
-                      {profile.contact.subjects.map((topic) => (
-                        <button
-                          key={topic}
-                          type="button"
-                          className={`filter-btn ${
-                            formData.subject === topic ? 'active' : ''
-                          }`}
-                          onClick={() => {
-                            setFormData((curr) => ({ ...curr, subject: topic }));
-                            if (fieldErrors.subject) {
-                              setFieldErrors((prev) => ({ ...prev, subject: '' }));
-                            }
-                          }}
-                        >
-                          {topic}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="row g-3">
-                    <div className="col-md-6">
-                      <label className="form-label" htmlFor="contact-name">
-                        FULL NAME
-                      </label>
-                      <input
-                        className={`form-control ${
-                          fieldErrors.name ? 'is-invalid-tactical' : ''
-                        }`}
-                        id="contact-name"
-                        name="name"
-                        value={formData.name}
-                        onChange={updateField}
-                        placeholder="Enter your name"
-                        autoComplete="name"
-                        maxLength={100}
-                        required
-                      />
-                      {fieldErrors.name && (
-                        <small className="field-error-text">{fieldErrors.name}</small>
-                      )}
-                    </div>
-
-                    <div className="col-md-6">
-                      <label className="form-label" htmlFor="contact-email">
-                        EMAIL ADDRESS
-                      </label>
-                      <input
-                        className={`form-control ${
-                          fieldErrors.email ? 'is-invalid-tactical' : ''
-                        }`}
-                        id="contact-email"
-                        name="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={updateField}
-                        placeholder="you@example.com"
-                        autoComplete="email"
-                        maxLength={254}
-                        required
-                      />
-                      {fieldErrors.email && (
-                        <small className="field-error-text">{fieldErrors.email}</small>
-                      )}
-                    </div>
-
-                    <div className="col-12">
-                      <label className="form-label" htmlFor="contact-subject">
-                        SUBJECT
-                      </label>
-                      <input
-                        className={`form-control ${
-                          fieldErrors.subject ? 'is-invalid-tactical' : ''
-                        }`}
-                        id="contact-subject"
-                        name="subject"
-                        value={formData.subject}
-                        onChange={updateField}
-                        placeholder="e.g. Job Opportunity, Collaboration, Project Inquiry"
-                        maxLength={150}
-                        required
-                      />
-                      {fieldErrors.subject && (
-                        <small className="field-error-text">{fieldErrors.subject}</small>
-                      )}
-                    </div>
-
-                    <div className="col-12">
-                      <label className="form-label" htmlFor="contact-message">
-                        MESSAGE
-                      </label>
-                      <textarea
-                        className={`form-control ${
-                          fieldErrors.message ? 'is-invalid-tactical' : ''
-                        }`}
-                        id="contact-message"
-                        name="message"
-                        value={formData.message}
-                        onChange={updateField}
-                        placeholder="Write your complete message here..."
-                        rows="5"
-                        maxLength={5000}
-                        required
-                      />
-                      {fieldErrors.message && (
-                        <small className="field-error-text">{fieldErrors.message}</small>
-                      )}
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {txState.status === 'success' && (
-                <div className="form-status-alert is-success mt-3" role="status">
-                  <strong className="d-block mono-label mb-1">
-                    TRANSMISSION SUCCESSFUL
-                  </strong>
-                  <p className="mb-1">Your message has been delivered.</p>
-                  <p className="mb-0 small">
-                    Thank you for contacting me. I will get back to you as soon as possible.
-                  </p>
-                </div>
-              )}
-
-              {txState.status === 'error' && (
-                <div className="form-status-alert is-error mt-3" role="alert">
-                  <strong className="d-block mono-label mb-1">
-                    TRANSMISSION FAILED
-                  </strong>
-                  <p className="mb-1">Your message could not be sent.</p>
-                  <p className="mb-0 small">
-                    {txState.detail ||
-                      'Please try again or contact me directly through email.'}
-                  </p>
-                </div>
-              )}
-
-              {txState.status === 'validation' && (
-                <div className="form-status-alert is-info mt-3" role="alert">
-                  {txState.detail}
-                </div>
-              )}
-
-              <div className="d-flex flex-wrap gap-2 pt-3">
-                <button
-                  type="submit"
-                  className="btn btn-accent magnetic-btn"
-                  disabled={submitting}
-                >
-                  {submitting
-                    ? 'TRANSMITTING...'
-                    : cooldownLeft > 0
-                    ? `COOLDOWN (${cooldownLeft}S)`
-                    : profile.copy.openEmail}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-outline-light"
-                  onClick={handleCopyDraft}
-                >
-                  {copiedField === 'draft' ? 'COPIED' : 'COPY MESSAGE'}
-                </button>
+              <div className="col-md-6">
+                <label className="form-label" htmlFor="contact-email">
+                  Email address
+                </label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  maxLength={120}
+                  className={`form-control ${errors.email ? 'is-invalid-tactical' : ''}`}
+                  value={formData.email}
+                  onChange={handleChange}
+                  disabled={status === 'sending'}
+                  required
+                />
+                {errors.email && <span className="field-error-text">{errors.email}</span>}
               </div>
-            </form>
-          </div>
+
+              <div className="col-12">
+                <label className="form-label" htmlFor="contact-subject">
+                  Subject
+                </label>
+                <input
+                  id="contact-subject"
+                  name="subject"
+                  type="text"
+                  maxLength={140}
+                  className={`form-control ${errors.subject ? 'is-invalid-tactical' : ''}`}
+                  value={formData.subject}
+                  onChange={handleChange}
+                  disabled={status === 'sending'}
+                  required
+                />
+                {errors.subject && <span className="field-error-text">{errors.subject}</span>}
+              </div>
+
+              <div className="col-12">
+                <label className="form-label" htmlFor="contact-message">
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  rows={5}
+                  maxLength={3000}
+                  className={`form-control ${errors.message ? 'is-invalid-tactical' : ''}`}
+                  value={formData.message}
+                  onChange={handleChange}
+                  disabled={status === 'sending'}
+                  required
+                />
+                {errors.message && <span className="field-error-text">{errors.message}</span>}
+              </div>
+
+              <div className="col-12 d-flex flex-wrap align-items-center gap-2">
+                <button type="submit" className="btn btn-accent" disabled={status === 'sending'}>
+                  <Icon name="send" size={16} />
+                  <span>{status === 'sending' ? 'Sending...' : 'Send message'}</span>
+                </button>
+
+                {status === 'error' && (
+                  <a href={mailtoHref} className="btn btn-outline-light">
+                    <Icon name="mail" size={16} />
+                    <span>Open email app</span>
+                  </a>
+                )}
+              </div>
+
+              <div className="col-12" aria-live="polite">
+                {status === 'success' && (
+                  <div className="comms-status-box is-success" role="status">
+                    <strong className="d-block mb-1">Message delivered</strong>
+                    <span className="secondary-text">{statusMessage}</span>
+                  </div>
+                )}
+                {status === 'error' && statusMessage && (
+                  <div className="comms-status-box is-error" role="alert">
+                    <strong className="d-block mb-1">Could not send message</strong>
+                    <span className="secondary-text">{statusMessage}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </form>
         </div>
       </div>
     </section>

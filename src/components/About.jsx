@@ -1,138 +1,78 @@
-import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import profile from '../data/profile.js';
 import SectionTitle from './SectionTitle.jsx';
-
-const CORE_PILLARS = [
-  {
-    code: '01',
-    icon: 'bi-code-square',
-    title: 'FULL-STACK PYTHON',
-    detail: 'Django & Flask web applications, REST APIs, auth, and CSRF security.',
-  },
-  {
-    code: '02',
-    icon: 'bi-shield-check',
-    title: 'CYBERSECURITY',
-    detail: 'Vulnerability assessment, ethical hacking fundamentals, and network defense.',
-  },
-  {
-    code: '03',
-    icon: 'bi-cpu',
-    title: 'APPLIED ML',
-    detail: 'scikit-learn ensemble models, feature engineering, and model evaluation.',
-  },
-  {
-    code: '04',
-    icon: 'bi-database',
-    title: 'DATABASE SYSTEMS',
-    detail: 'MySQL 8, SQLite, triggers, stored procedures, and ACID transactions.',
-  },
-];
-
-const ABOUT_TABS = [
-  {
-    id: 'background',
-    label: 'BACKGROUND',
-    title: 'Computer Science & Engineering Foundation',
-    text: profile.aboutParagraphs[0],
-  },
-  {
-    id: 'experience',
-    label: 'INTERNSHIPS',
-    title: 'Five Hands-On Industry Internships',
-    text: profile.aboutParagraphs[1],
-  },
-  {
-    id: 'interests',
-    label: 'SPECIALIZATION',
-    title: 'Practical Software, Security & ML',
-    text: profile.aboutParagraphs[2],
-  },
-];
+import TerminalCard from './TerminalCard.jsx';
+import Icon from './Icon.jsx';
 
 export default function About() {
-  const [activeTab, setActiveTab] = useState(ABOUT_TABS[0].id);
-  const currentTab = ABOUT_TABS.find((t) => t.id === activeTab) || ABOUT_TABS[0];
-
   return (
     <section id="about" className="section-padding section-alt">
       <div className="container">
         <SectionTitle
           eyebrow={profile.copy.aboutEyebrow}
           title={profile.copy.aboutTitle}
+          description={profile.secondaryHeadline}
         />
 
-        <div className="about-layout">
-          <div className="about-text-col">
-            <div className="filter-bar mb-3" role="tablist" aria-label="About sections">
-              {ABOUT_TABS.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === tab.id}
-                  className={`filter-btn ${activeTab === tab.id ? 'active' : ''}`}
-                  onClick={() => setActiveTab(tab.id)}
+        <div className="about-editorial-grid">
+          <div className="d-grid gap-4">
+            <div className="tactical-panel p-4">
+              {profile.aboutParagraphs.map((paragraph, idx) => (
+                <p
+                  key={paragraph}
+                  className={idx === profile.aboutParagraphs.length - 1 ? 'mb-0 secondary-text' : 'secondary-text'}
                 >
-                  {tab.label}
-                </button>
+                  {paragraph}
+                </p>
               ))}
             </div>
 
-            <div className="tactical-panel p-4 mb-4">
-              <span className="hud-bracket tl" aria-hidden="true" />
-              <span className="hud-bracket br" aria-hidden="true" />
-              <h3 className="h5 mb-2">{currentTab.title}</h3>
-              <p className="about-paragraph mb-0">{currentTab.text}</p>
-            </div>
+            <div className="tactical-panel p-4" aria-label="Education timeline">
+              <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                  <span className="mono-label gold-text">{profile.copy.educationEyebrow}</span>
+                  <h3 className="h4 mt-1 mb-0">{profile.copy.educationTitle}</h3>
+                </div>
+                <Link to="/education" className="btn btn-ghost btn-sm">
+                  Full page
+                  <Icon name="arrowRight" size={14} />
+                </Link>
+              </div>
 
-            <div className="about-facts">
-              <div className="about-fact-item">
-                <span className="fact-label">DEGREE</span>
-                <strong>B.Tech in Computer Science &amp; Engineering (2022–2026)</strong>
-              </div>
-              <div className="about-fact-item">
-                <span className="fact-label">INSTITUTION</span>
-                <strong>SVR Engineering College (JNTU Anantapur)</strong>
-              </div>
-              <div className="about-fact-item">
-                <span className="fact-label">FOCUS AREAS</span>
-                <strong>Python, Full-Stack Web, Cybersecurity &amp; Machine Learning</strong>
+              <div className="compact-edu-list">
+                {profile.education.map((edu) => (
+                  <div className="compact-edu-item" key={edu.id}>
+                    <div className="d-flex justify-content-between flex-wrap gap-2">
+                      <span className="mono-label arc-text">{edu.period}</span>
+                      <span className="mono-label">{edu.code}</span>
+                    </div>
+                    <h3>{edu.qualification}</h3>
+                    <div className="secondary-text" style={{ fontSize: '14px' }}>
+                      {edu.specialization ? `${edu.specialization} · ` : ''}
+                      {edu.institution}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
 
-          <div className="about-media-col">
-            <div className="tactical-panel about-banner-frame">
-              <span className="hud-bracket tl" aria-hidden="true" />
-              <span className="hud-bracket tr" aria-hidden="true" />
-              <span className="hud-bracket bl" aria-hidden="true" />
-              <span className="hud-bracket br" aria-hidden="true" />
+          <div className="d-grid gap-4">
+            <div className="tactical-panel p-3">
               <img
                 src={profile.heroImage}
-                alt="Sudinesh Reddy Vuluvala outdoors"
-                className="about-banner-image"
+                srcSet="/hero-640.webp 640w, /hero-960.webp 960w, /hero.webp 1200w"
+                sizes="(max-width: 991px) 100vw, 440px"
+                alt={`${profile.name} workspace portrait`}
+                width="640"
+                height="400"
                 loading="lazy"
+                className="about-banner-img"
               />
             </div>
-          </div>
-        </div>
 
-        <div className="row g-3 mt-4">
-          {CORE_PILLARS.map((pillar) => (
-            <div className="col-sm-6 col-lg-3" key={pillar.title}>
-              <article className="tactical-panel pillar-card h-100">
-                <div className="d-flex align-items-center justify-content-between mb-3">
-                  <span className="pillar-icon mb-0">
-                    <i className={`bi ${pillar.icon}`} aria-hidden="true" />
-                  </span>
-                  <span className="mono-label">//{pillar.code}</span>
-                </div>
-                <h3 className="h6 mb-1">{pillar.title}</h3>
-                <p className="mb-0 small">{pillar.detail}</p>
-              </article>
-            </div>
-          ))}
+            <TerminalCard />
+          </div>
         </div>
       </div>
     </section>

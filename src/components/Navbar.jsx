@@ -1,137 +1,208 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import profile from '../data/profile.js';
+import Icon from './Icon.jsx';
 
-export default function Navbar() {
-  const [expanded, setExpanded] = useState(false);
+export default function Navbar({ onOpenPalette, theme, onToggleTheme }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const progressRef = useRef(null);
+  const [activeSection, setActiveSection] = useState('home');
   const location = useLocation();
   const navigate = useNavigate();
 
-  const closeMenu = () => setExpanded(false);
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 14);
-      if (progressRef.current) {
-        const docHeight =
-          document.documentElement.scrollHeight - window.innerHeight;
-        const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
-        progressRef.current.style.width = `${pct.toFixed(1)}%`;
-      }
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Track Home vs #about vs #skills using IntersectionObserver
+  useEffect(() => {
+    if (location.pathname !== '/') {
+      setActiveSection('');
+      return undefined;
+    }
+
+    const aboutEl = document.getElementById('about');
+    const skillsEl = document.getElementById('skills');
+    const sections = [aboutEl, skillsEl].filter(Boolean);
+
+    if (!sections.length) {
+      setActiveSection('home');
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible?.target?.id) {
+          setActiveSection(visible.target.id);
+        } else if (window.scrollY < 260) {
+          setActiveSection('home');
+        }
+      },
+      { rootMargin: '-30% 0px -55% 0px', threshold: 0.05 }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    const onTopCheck = () => {
+      if (window.scrollY < 260) setActiveSection('home');
+    };
+    window.addEventListener('scroll', onTopCheck, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onTopCheck);
+    };
   }, [location.pathname]);
 
-  const handleNavClick = (e, path) => {
-    closeMenu();
+  const handleNavClick = (event, path) => {
+    setMenuOpen(false);
+    if (path === '/') {
+      if (location.pathname === '/') {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
     if (path.startsWith('/#')) {
-      e.preventDefault();
-      const targetId = path.replace('/#', '');
-      if (location.pathname !== '/') {
-        navigate('/');
-        setTimeout(() => {
-          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
-        }, 160);
-      } else {
+      event.preventDefault();
+      const targetId = path.slice(2);
+      if (location.pathname === '/') {
         document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        navigate('/');
+        window.setTimeout(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
       }
     }
   };
 
-  return (
-    <header className={`site-header sticky-top ${scrolled ? 'is-scrolled' : ''}`}>
-      <div className="scroll-progress-track" aria-hidden="true">
-        <div ref={progressRef} className="scroll-progress-bar" />
-      </div>
+  const isNavActive = (path) => {
+    if (path === '/') {
+      return location.pathname === '/' && activeSection === 'home';
+    }
+    if (path.startsWith('/#')) {
+      const id = path.slice(2);
+      return location.pathname === '/' && activeSection === id;
+    }
+    return location.pathname === path || location.pathname.startsWith(`${path}/`);
+  };
 
+  return (
+    <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="container">
-        <nav className="navbar navbar-expand-lg site-navbar" aria-label="Operator Navigation">
+        <nav className="navbar-inner" aria-label="Main navigation">
           <Link
-            className="navbar-brand brand-mark"
+            className="navbar-brand-hud"
             to="/"
-            onClick={closeMenu}
-            title="Sudinesh Reddy Vuluvala"
-            aria-label="Sudinesh Reddy Vuluvala — Home"
+            onClick={(e) => handleNavClick(e, '/')}
+            title={profile.name}
           >
             <img
-              src={profile.profileImage}
-              alt="Sudinesh Reddy Vuluvala"
+              src={profile.avatarImage}
+              alt={`${profile.name} avatar`}
+              width="36"
+              height="36"
               className="navbar-avatar"
             />
-            <span className="brand-name">{profile.shortName}</span>
+            <span className="brand-text-wrap">
+              <span className="brand-name">{profile.shortName}</span>
+              <span className="brand-sub mono-label">Python &amp; Full-Stack</span>
+            </span>
           </Link>
 
-          <button
-            className="navbar-toggler d-lg-none"
-            type="button"
-            aria-controls="portfolio-navigation"
-            aria-expanded={expanded}
-            aria-label="Toggle navigation"
-            onClick={() => setExpanded(!expanded)}
-          >
-            <i className={`bi ${expanded ? 'bi-x-lg' : 'bi-list'}`} />
-          </button>
-
-          <div
-            id="portfolio-navigation"
-            className={`collapse navbar-collapse ${expanded ? 'show' : ''}`}
-          >
-            <div className="navbar-nav mx-auto align-items-lg-center">
-              {profile.navigation.map((item) => {
-                const isHash = item.path.startsWith('/#');
-                if (isHash) {
-                  const isActiveHash =
-                    location.pathname === '/' &&
-                    location.hash === item.path.replace('/', '');
-                  return (
-                    <a
-                      key={item.path}
-                      href={item.path}
-                      onClick={(e) => handleNavClick(e, item.path)}
-                      className={`nav-link${isActiveHash ? ' active' : ''}`}
-                    >
-                      <span className="nav-code">[{item.code}]</span>
-                      <span>{item.label}</span>
-                    </a>
-                  );
-                }
-                return (
-                  <NavLink
-                    key={item.path}
+          <ul className="nav-links-desktop">
+            {profile.navigation.map((item) => {
+              const active = isNavActive(item.path);
+              return (
+                <li key={item.label}>
+                  <Link
                     to={item.path}
-                    end={item.path === '/'}
-                    onClick={closeMenu}
-                    className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                    onClick={(e) => handleNavClick(e, item.path)}
+                    className={`nav-hud-link ${active ? 'active' : ''}`}
+                    aria-current={active ? 'page' : undefined}
                   >
-                    <span className="nav-code">[{item.code}]</span>
-                    <span>{item.label}</span>
-                  </NavLink>
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="nav-right-controls">
+            <button
+              type="button"
+              className="nav-utility-btn"
+              onClick={onOpenPalette}
+              aria-label="Open quick jump command palette"
+            >
+              <Icon name="command" size={14} />
+              <span className="d-none d-sm-inline">Quick jump</span>
+              <kbd className="command-kbd d-none d-xl-inline">Ctrl+K</kbd>
+            </button>
+
+            <button
+              type="button"
+              className="nav-utility-btn"
+              onClick={onToggleTheme}
+              aria-label={`Switch to ${theme === 'editorial' ? 'Dark Marvel' : 'Editorial Light'} theme`}
+              title={`Theme: ${theme === 'editorial' ? 'Editorial' : 'Stark Dark'}`}
+            >
+              <Icon name={theme === 'editorial' ? 'moon' : 'sun'} size={15} />
+            </button>
+
+            <button
+              type="button"
+              className="mobile-menu-btn"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav-drawer"
+              aria-label="Toggle navigation menu"
+              onClick={() => setMenuOpen((prev) => !prev)}
+            >
+              <Icon name={menuOpen ? 'x' : 'menu'} size={20} />
+            </button>
+          </div>
+        </nav>
+
+        {menuOpen && (
+          <div id="mobile-nav-drawer" className="mobile-nav-drawer">
+            <ul className="mobile-nav-list">
+              {profile.navigation.map((item) => {
+                const active = isNavActive(item.path);
+                return (
+                  <li key={item.label}>
+                    <Link
+                      to={item.path}
+                      onClick={(e) => handleNavClick(e, item.path)}
+                      className={`mobile-nav-link ${active ? 'active' : ''}`}
+                      aria-current={active ? 'page' : undefined}
+                    >
+                      <span className="mono-label accent-text">[{item.code}]</span>
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
                 );
               })}
-            </div>
-
-            <div className="navbar-actions d-flex align-items-center gap-3">
-              <span className="hud-status-badge d-none d-xl-inline-flex">
-                <span className="hud-status-dot" aria-hidden="true" />
-                {profile.availability}
-              </span>
-
+            </ul>
+            <div className="mobile-drawer-footer">
               <a
-                className="btn btn-accent btn-sm navbar-cta magnetic-btn"
                 href={profile.resume}
                 download="Sudinesh_Reddy_Vuluvala_Resume.pdf"
-                title="Download Resume PDF"
+                className="btn btn-accent w-100"
               >
-                <i className="bi bi-download me-1" aria-hidden="true" />
-                RESUME
+                <Icon name="download" size={16} />
+                <span>{profile.copy.downloadResume}</span>
               </a>
             </div>
           </div>
-        </nav>
+        )}
       </div>
     </header>
   );

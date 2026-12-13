@@ -1,37 +1,25 @@
 import { useState } from 'react';
 import SectionTitle from './SectionTitle.jsx';
-import ScrollReveal from './ScrollReveal.jsx';
+import Icon from './Icon.jsx';
 
 const FAQ_ITEMS = [
   {
     id: 'roles',
-    question: 'What roles are you currently targeting?',
+    question: 'What roles are you targeting?',
     answer:
-      'I am seeking entry-level opportunities as a Python Developer, Full Stack Developer, Cybersecurity Analyst, or Security Engineer where I can contribute to secure, scalable web applications and security workflows.',
-  },
-  {
-    id: 'availability',
-    question: 'When do you graduate and when can you join?',
-    answer:
-      'I am completing my B.Tech in Computer Science and Engineering (2022–2026) at SVR Engineering College (JNTU Anantapur) and am available for entry-level roles and immediate onboarding.',
-  },
-  {
-    id: 'experience',
-    question: 'What hands-on experience do you have from internships?',
-    answer:
-      'I have completed five internships across cybersecurity, ethical hacking, and web/mobile application development with organizations including Reshapp Software Solutions, Rooman Technologies, EduSkills Academy (APSCHE/AICTE), Palo Alto Networks Virtual Internship, and Blackbuck Engineers.',
+      'I am seeking entry-level Python Developer, Full-Stack Developer (Django/Flask/React), and Junior Backend Engineer opportunities, with supporting strengths in Applied Machine Learning and Cybersecurity.',
   },
   {
     id: 'stack',
     question: 'Which technologies do you work with most?',
     answer:
-      'My primary stack includes Python, Django, Flask, MySQL, SQLite, React, JavaScript, HTML5, CSS3, and Bootstrap 5, alongside machine learning tools (scikit-learn, pandas, NumPy) and security tools (Nmap, Wireshark, Burp Suite, Metasploit, SIEM).',
+      'My primary stack includes Python, Django, Flask, MySQL, SQLite, React, JavaScript, HTML5, CSS3, and Bootstrap 5, alongside scikit-learn, pandas, NumPy, Redis, Linux, and Git.',
   },
   {
     id: 'projects',
-    question: 'Are your featured projects available to inspect on GitHub?',
+    question: 'Are your featured projects available on GitHub?',
     answer:
-      'Yes. All eight featured projects, including the Android Malware Detection system, AI-Powered Customer Support & Helpdesk, Smart Placement & Internship Portal, SmartCart, and Flight Reservation SQL system, have public source repositories linked directly on the Projects page.',
+      'Yes. All eight projects have public source repositories linked directly on the Projects page and individual Mission debrief routes.',
   },
 ];
 
@@ -43,46 +31,49 @@ export default function FaqSection() {
   };
 
   return (
-    <section id="faqs" className="section-padding section-alt">
+    <section id="faq" className="section-padding section-alt">
       <div className="container">
-        <ScrollReveal>
-          <SectionTitle
-            eyebrow="FAQ"
-            title="Frequently asked questions"
-            description="Quick answers about my background, availability, technical stack, and project work."
-          />
+        <SectionTitle
+          eyebrow="// Frequently asked"
+          title="Quick answers"
+          description="Common questions from recruiters and engineering teams."
+        />
 
-          <div className="faq-list">
-            {FAQ_ITEMS.map((item) => {
-              const isOpen = openId === item.id;
-              return (
-                <article
-                  className={`surface-card faq-item ${isOpen ? 'is-open' : ''}`}
-                  key={item.id}
-                >
+        <div className="faq-list">
+          {FAQ_ITEMS.map((item) => {
+            const isOpen = openId === item.id;
+            const panelId = `faq-panel-${item.id}`;
+            const btnId = `faq-btn-${item.id}`;
+            return (
+              <div className="tactical-panel" key={item.id}>
+                <h3 className="m-0">
                   <button
+                    id={btnId}
                     type="button"
                     className="faq-trigger"
                     aria-expanded={isOpen}
+                    aria-controls={panelId}
                     onClick={() => toggleItem(item.id)}
                   >
                     <span>{item.question}</span>
-                    <i
-                      className={`bi ${isOpen ? 'bi-dash-lg' : 'bi-plus-lg'} faq-icon`}
-                      aria-hidden="true"
-                    />
+                    <Icon name={isOpen ? 'chevronUp' : 'chevronDown'} size={18} />
                   </button>
+                </h3>
 
-                  {isOpen && (
-                    <div className="faq-answer">
-                      <p className="mb-0">{item.answer}</p>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        </ScrollReveal>
+                {isOpen && (
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={btnId}
+                    className="faq-panel"
+                  >
+                    <p className="mb-0">{item.answer}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

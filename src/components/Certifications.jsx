@@ -1,373 +1,337 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import profile from '../data/profile.js';
 import SectionTitle from './SectionTitle.jsx';
-import ScrollReveal from './ScrollReveal.jsx';
+import Icon from './Icon.jsx';
+
+const CERT_CATEGORIES = ['All', 'Cybersecurity', 'Internships', 'AI, Data & Quantum'];
 
 export default function Certifications({ limit }) {
+  const [searchParams] = useSearchParams();
   const [activeCategory, setActiveCategory] = useState('All');
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'list'
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selected, setSelected] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(null);
 
-  const categories = useMemo(() => {
-    const unique = Array.from(
-      new Set(profile.certifications.map((c) => c.category || 'General'))
-    );
-    return ['All', ...unique];
-  }, []);
+  const tabRefs = useRef([]);
+  const modalRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const returnFocusRef = useRef(null);
 
-  const filteredCerts = useMemo(() => {
-    let list = profile.certifications;
-    if (typeof limit !== 'number') {
-      if (activeCategory !== 'All') {
-        list = list.filter((c) => (c.category || 'General') === activeCategory);
-      }
-      const q = searchQuery.trim().toLowerCase();
-      if (q) {
-        list = list.filter(
-          (c) =>
-            c.title.toLowerCase().includes(q) ||
-            c.issuer.toLowerCase().includes(q) ||
-            (c.description && c.description.toLowerCase().includes(q))
-        );
-      }
-    }
+  const filteredCertificates = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    const list = profile.certifications.filter((cert) => {
+      const matchesCat = activeCategory === 'All' || cert.category === activeCategory;
+      const matchesSearch =
+        !q ||
+        cert.title.toLowerCase().includes(q) ||
+        cert.issuer.toLowerCase().includes(q);
+      return matchesCat && matchesSearch;
+    });
     return typeof limit === 'number' ? list.slice(0, limit) : list;
-  }, [activeCategory, searchQuery, limit]);
-
-  const currentIndex = useMemo(() => {
-    if (!selected) return -1;
-    return filteredCerts.findIndex((c) => c.id === selected.id);
-  }, [selected, filteredCerts]);
-
-  const goPrev = () => {
-    if (filteredCerts.length <= 1 || currentIndex === -1) return;
-    const prevIdx = (currentIndex - 1 + filteredCerts.length) % filteredCerts.length;
-    setSelected(filteredCerts[prevIdx]);
-  };
-
-  const goNext = () => {
-    if (filteredCerts.length <= 1 || currentIndex === -1) return;
-    const nextIdx = (currentIndex + 1) % filteredCerts.length;
-    setSelected(filteredCerts[nextIdx]);
-  };
+  }, [activeCategory, searchTerm, limit]);
 
   useEffect(() => {
-    if (!selected) return undefined;
-    const onKey = (event) => {
-      if (event.key === 'Escape') setSelected(null);
-      if (event.key === 'ArrowLeft') goPrev();
-      if (event.key === 'ArrowRight') goNext();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  });
+    const targetCert = searchParams.get('cert');
+    if (!targetCert) return;
+    const idx = filteredCertificates.findIndex((c) => c.id === targetCert);
+    if (idx >= 0) setSelectedIndex(idx);
+  }, [searchParams, filteredCertificates]);
+
+  const activeCert =
+    selectedIndex !== null && filteredCertificates[selectedIndex]
+      ? filteredCertificates[selectedIndex]
+      : null;
 
   useEffect(() => {
-    if (!selected) return undefined;
-    const prior = document.body.style.overflow;
+    if (!activeCert) return undefined;
+    returnFocusRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prior;
+
+    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 10);
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setSelectedIndex(null);
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setSelectedIndex((prev) =>
+          prev === null ? 0 : (prev + 1) % filteredCertificates.length
+        );
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setSelectedIndex((prev) =>
+          prev === null
+            ? 0
+            : (prev - 1 + filteredCertificates.length) % filteredCertificates.length
+        );
+        return;
+      }
+      if (e.key === 'Tab' && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll(
+          'button, a[href], [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
-  }, [selected]);
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      if (returnFocusRef.current instanceof HTMLElement) {
+        returnFocusRef.current.focus();
+      }
+    };
+  }, [activeCert, filteredCertificates.length]);
+
+  const handleTabKeyDown = (e, idx) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const nextIdx =
+      e.key === 'ArrowRight'
+        ? (idx + 1) % CERT_CATEGORIES.length
+        : (idx - 1 + CERT_CATEGORIES.length) % CERT_CATEGORIES.length;
+    setActiveCategory(CERT_CATEGORIES[nextIdx]);
+    tabRefs.current[nextIdx]?.focus();
+  };
 
   return (
-    <section id="certifications" className="section-padding">
+    <section id="certifications" className="section-padding section-alt">
       <div className="container">
-        <ScrollReveal>
-          <div className="section-header-row">
-            <SectionTitle
-              eyebrow={profile.copy.certEyebrow}
-              title={profile.copy.certTitle}
-              description={profile.copy.certDescription}
-            />
+        <SectionTitle
+          eyebrow={profile.copy.certEyebrow}
+          title={profile.copy.certTitle}
+          description={profile.copy.certDescription}
+        />
 
-            {typeof limit !== 'number' && (
-              <div className="view-switch-group" role="group" aria-label="Certificate layout">
+        {typeof limit !== 'number' && (
+          <div className="cert-toolbar tactical-panel mb-4">
+            <div className="filter-bar" role="tablist" aria-label="Filter certifications">
+              {CERT_CATEGORIES.map((category, idx) => (
                 <button
+                  key={category}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
                   type="button"
-                  className={`view-switch-btn ${viewMode === 'grid' ? 'active' : ''}`}
-                  onClick={() => setViewMode('grid')}
+                  role="tab"
+                  aria-selected={activeCategory === category}
+                  tabIndex={activeCategory === category ? 0 : -1}
+                  className={`filter-btn ${activeCategory === category ? 'active' : ''}`}
+                  onClick={() => setActiveCategory(category)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
                 >
-                  <i className="bi bi-grid me-1" aria-hidden="true" />
-                  Gallery
+                  {category}
                 </button>
-                <button
-                  type="button"
-                  className={`view-switch-btn ${viewMode === 'list' ? 'active' : ''}`}
-                  onClick={() => setViewMode('list')}
-                >
-                  <i className="bi bi-list-ul me-1" aria-hidden="true" />
-                  Compact List
-                </button>
-              </div>
-            )}
-          </div>
-
-          {typeof limit !== 'number' && (
-            <div className="cert-toolbar surface-card mb-4">
-              <div
-                className="filter-bar mb-0"
-                role="tablist"
-                aria-label="Filter certifications by category"
-              >
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeCategory === cat}
-                    className={`filter-btn ${activeCategory === cat ? 'active' : ''}`}
-                    onClick={() => setActiveCategory(cat)}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-
-              <div className="cert-search-box">
-                <i className="bi bi-search" aria-hidden="true" />
-                <input
-                  type="search"
-                  className="cert-search-input"
-                  placeholder="Search by issuer or title..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label="Search certifications"
-                />
-              </div>
+              ))}
             </div>
-          )}
 
-          {filteredCerts.length === 0 ? (
-            <div className="surface-card text-center p-5">
-              <h3 className="h5 mb-2">No matching certificates found</h3>
-              <p className="mb-3">Try clearing your search or selecting &quot;All&quot;.</p>
+            <div className="cert-search-box">
+              <Icon name="search" size={15} />
+              <input
+                type="search"
+                className="cert-search-input"
+                placeholder="Search title or issuer..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                aria-label="Search certifications"
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="cert-grid">
+          {filteredCertificates.map((cert, index) => (
+            <article className="tactical-panel cert-card" key={cert.id}>
+              <span className="hud-bracket tl" aria-hidden="true" />
+              <span className="hud-bracket br" aria-hidden="true" />
+
               <button
                 type="button"
-                className="btn btn-outline-light btn-sm"
-                onClick={() => {
-                  setActiveCategory('All');
-                  setSearchQuery('');
-                }}
+                className="cert-image-box"
+                onClick={() => setSelectedIndex(index)}
+                aria-label={`Open ${cert.title} certificate preview`}
               >
-                Reset Filters
+                <img
+                  src={cert.image}
+                  alt={`${cert.title} certificate from ${cert.issuer}`}
+                  width="600"
+                  height="380"
+                  loading="lazy"
+                  className="cert-thumb-img"
+                />
               </button>
-            </div>
-          ) : viewMode === 'list' && typeof limit !== 'number' ? (
-            <div className="d-grid gap-3">
-              {filteredCerts.map((cert) => (
-                <article className="surface-card cert-list-row" key={cert.id}>
+
+              <div className="cert-card-body">
+                <div className="d-flex justify-content-between gap-2">
+                  <span className="mono-label arc-text">{cert.category}</span>
+                  <span className="mono-label">{cert.date}</span>
+                </div>
+                <h3>{cert.title}</h3>
+                <div className="secondary-text" style={{ fontSize: '14px' }}>
+                  {cert.issuer}
+                </div>
+                <p className="secondary-text mb-2" style={{ fontSize: '14px' }}>
+                  {cert.description}
+                </p>
+
+                <div className="d-flex flex-wrap gap-2 mt-auto">
                   <button
                     type="button"
-                    className="cert-list-thumb"
-                    onClick={() => setSelected(cert)}
-                    aria-label={`View ${cert.title}`}
+                    className="btn btn-outline-light btn-sm"
+                    onClick={() => setSelectedIndex(index)}
                   >
-                    <img src={cert.image} alt={cert.title} loading="lazy" />
+                    <Icon name="eye" size={14} />
+                    <span>{profile.copy.preview}</span>
                   </button>
-                  <div className="cert-list-info">
-                    <span className="certificate-date">{cert.date}</span>
-                    <h3 className="h6 mb-1">{cert.title}</h3>
-                    <p className="mb-0 small">{cert.issuer}</p>
-                  </div>
-                  <div className="cert-list-actions">
-                    <button
-                      type="button"
-                      className="btn btn-outline-light btn-sm"
-                      onClick={() => setSelected(cert)}
+
+                  {cert.pdf && (
+                    <a
+                      href={cert.pdf}
+                      download
+                      className="btn btn-ghost btn-sm"
                     >
-                      {profile.copy.preview}
-                    </button>
-                    {cert.pdf && (
-                      <a
-                        href={cert.pdf}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn btn-accent btn-sm"
-                      >
-                        PDF
-                      </a>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="row g-4">
-              {filteredCerts.map((cert) => (
-                <div className="col-sm-6 col-lg-4" key={cert.id}>
-                  <article className="tactical-panel certificate-card h-100">
-                    <span className="hud-bracket tl" aria-hidden="true" />
-                    <span className="hud-bracket br" aria-hidden="true" />
-                    <button
-                      type="button"
-                      className="certificate-preview"
-                      onClick={() => setSelected(cert)}
-                      aria-label={`View ${cert.title}`}
+                      <Icon name="download" size={14} />
+                      <span>PDF</span>
+                    </a>
+                  )}
+
+                  {cert.credentialUrl && (
+                    <a
+                      href={cert.credentialUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-ghost btn-sm"
                     >
-                      <span className="cert-scan-line" aria-hidden="true" />
-                      <img
-                        src={cert.image}
-                        alt={`${cert.title} certificate`}
-                        loading="lazy"
-                      />
-                    </button>
-
-                    <div className="certificate-content">
-                      <span className="certificate-date">{cert.date}</span>
-                      <h3>{cert.title}</h3>
-                      <p className="certificate-issuer">{cert.issuer}</p>
-                      <p className="certificate-description">{cert.description}</p>
-
-                      <div className="certificate-actions mt-auto">
-                        <button
-                          type="button"
-                          className="text-link-button"
-                          onClick={() => setSelected(cert)}
-                        >
-                          {profile.copy.preview}
-                        </button>
-
-                        <div className="d-flex align-items-center gap-3">
-                          {cert.pdf && (
-                            <a
-                              href={cert.pdf}
-                              className="text-link"
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              PDF <i className="bi bi-download ms-1" aria-hidden="true" />
-                            </a>
-                          )}
-                          {cert.credentialUrl && (
-                            <a
-                              href={cert.credentialUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-link"
-                            >
-                              {profile.copy.credential}{' '}
-                              <i className="bi bi-box-arrow-up-right ms-1" aria-hidden="true" />
-                            </a>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </article>
+                      <Icon name="external" size={14} />
+                      <span>{profile.copy.credential}</span>
+                    </a>
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+            </article>
+          ))}
+        </div>
 
-          {typeof limit === 'number' && profile.certifications.length > limit && (
-            <div className="section-action">
-              <Link to="/certifications" className="btn btn-outline-light">
+        {typeof limit === 'number' && profile.certifications.length > limit && (
+          <div className="section-action">
+            <Link to="/certifications" className="btn btn-outline-light">
+              <span>
                 {profile.copy.viewAllCertifications} ({profile.certifications.length})
-                <i className="bi bi-arrow-right ms-2" aria-hidden="true" />
-              </Link>
-            </div>
-          )}
-        </ScrollReveal>
+              </span>
+              <Icon name="arrowRight" size={16} />
+            </Link>
+          </div>
+        )}
       </div>
 
-      {selected && (
+      {activeCert && (
         <div
           className="modal-backdrop-custom"
           role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setSelected(null);
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setSelectedIndex(null);
           }}
         >
-          <section
+          <div
+            ref={modalRef}
             className="modal-panel"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="certificate-modal-title"
+            aria-labelledby="cert-lightbox-title"
           >
             <div className="modal-panel-header">
               <div>
-                <span className="eyebrow">{profile.copy.certificatePreview}</span>
-                <h2 id="certificate-modal-title" className="mt-2 mb-0">
-                  {selected.title}
+                <span className="mono-label arc-text">
+                  {activeCert.issuer} · {activeCert.date}
+                </span>
+                <h2 id="cert-lightbox-title" className="h4 mb-0 mt-1">
+                  {activeCert.title}
                 </h2>
               </div>
-
-              <div className="d-flex align-items-center gap-2">
-                {filteredCerts.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      className="modal-close-btn"
-                      onClick={goPrev}
-                      aria-label="Previous certificate"
-                      title="Previous (←)"
-                    >
-                      <i className="bi bi-chevron-left" />
-                    </button>
-                    <button
-                      type="button"
-                      className="modal-close-btn"
-                      onClick={goNext}
-                      aria-label="Next certificate"
-                      title="Next (→)"
-                    >
-                      <i className="bi bi-chevron-right" />
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  className="modal-close-btn"
-                  aria-label="Close preview"
-                  onClick={() => setSelected(null)}
-                >
-                  <i className="bi bi-x-lg" />
-                </button>
-              </div>
+              <button
+                ref={closeBtnRef}
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setSelectedIndex(null)}
+                aria-label="Close certificate lightbox"
+              >
+                <Icon name="x" size={18} />
+              </button>
             </div>
 
             <div className="certificate-modal-stage">
               <img
+                src={activeCert.image}
+                alt={`${activeCert.title} certificate preview`}
                 className="certificate-modal-image"
-                src={selected.image}
-                alt={`${selected.title} certificate enlarged`}
               />
             </div>
 
             <div className="modal-panel-footer">
-              <div>
-                <strong className="d-block">{selected.issuer}</strong>
-                <small className="text-muted-custom">Issued: {selected.date}</small>
+              <div className="d-flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-outline-light btn-sm"
+                  onClick={() =>
+                    setSelectedIndex(
+                      (prev) =>
+                        (prev - 1 + filteredCertificates.length) % filteredCertificates.length
+                    )
+                  }
+                >
+                  <Icon name="arrowLeft" size={14} />
+                  <span>Previous</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline-light btn-sm"
+                  onClick={() =>
+                    setSelectedIndex((prev) => (prev + 1) % filteredCertificates.length)
+                  }
+                >
+                  <span>Next</span>
+                  <Icon name="arrowRight" size={14} />
+                </button>
               </div>
 
               <div className="d-flex flex-wrap gap-2">
-                {selected.pdf && (
-                  <a
-                    href={selected.pdf}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-outline-light btn-sm"
-                  >
-                    Download PDF
+                {activeCert.pdf && (
+                  <a href={activeCert.pdf} download className="btn btn-accent btn-sm">
+                    <Icon name="download" size={14} />
+                    <span>Download PDF</span>
                   </a>
                 )}
-                {selected.credentialUrl && (
+                {activeCert.credentialUrl && (
                   <a
-                    href={selected.credentialUrl}
+                    href={activeCert.credentialUrl}
                     target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-accent btn-sm"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline-light btn-sm"
                   >
-                    {profile.copy.verify}
-                    <i className="bi bi-box-arrow-up-right ms-1" aria-hidden="true" />
+                    <Icon name="external" size={14} />
+                    <span>Verify</span>
                   </a>
                 )}
               </div>
             </div>
-          </section>
+          </div>
         </div>
       )}
     </section>

@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import profile from '../data/profile.js';
 import SectionTitle from './SectionTitle.jsx';
-
-gsap.registerPlugin(ScrollTrigger);
+import Icon from './Icon.jsx';
 
 const FILTER_CATEGORIES = [
   'All',
@@ -18,19 +15,18 @@ const FILTER_CATEGORIES = [
 
 const LOCAL_FALLBACK_SCREENSHOT = '/projects/smart-placement-portal.svg';
 
-export default function Projects({ limit, enableHorizontal = false }) {
+export default function Projects({ limit }) {
   const [searchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const [activeCategory, setActiveCategory] = useState('All');
-  const [viewMode, setViewMode] = useState('grid');
-  const [mobileLayout, setMobileLayout] = useState('swipe');
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [selectedProject, setSelectedProject] = useState(null);
   const [fallbackImages, setFallbackImages] = useState({});
 
-  const pinWrapRef = useRef(null);
-  const trackRef = useRef(null);
-  const progressBarRef = useRef(null);
+  const tabRefs = useRef([]);
+  const modalRef = useRef(null);
+  const closeBtnRef = useRef(null);
+  const returnFocusRef = useRef(null);
 
   useEffect(() => {
     const q = searchParams.get('q');
@@ -54,63 +50,45 @@ export default function Projects({ limit, enableHorizontal = false }) {
     return typeof limit === 'number' ? filtered.slice(0, limit) : filtered;
   }, [activeCategory, searchTerm, limit]);
 
-  const usePinnedHorizontal =
-    enableHorizontal &&
-    activeCategory === 'All' &&
-    !searchTerm.trim() &&
-    visibleProjects.length > 1;
-
-  // GSAP ScrollTrigger Pinned Horizontal Gallery on Desktop (>= 992px)
-  useEffect(() => {
-    if (!usePinnedHorizontal) return undefined;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 992px)', () => {
-      const wrap = pinWrapRef.current;
-      const track = trackRef.current;
-      if (!wrap || !track) return undefined;
-
-      const getDistance = () => Math.max(0, track.scrollWidth - wrap.clientWidth);
-
-      const tween = gsap.to(track, {
-        x: () => -getDistance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: wrap,
-          pin: true,
-          scrub: 0.75,
-          invalidateOnRefresh: true,
-          end: () => `+=${Math.max(600, getDistance())}`,
-          onUpdate: (self) => {
-            if (progressBarRef.current) {
-              progressBarRef.current.style.width = `${(self.progress * 100).toFixed(1)}%`;
-            }
-          },
-        },
-      });
-
-      return () => {
-        tween.kill();
-      };
-    });
-
-    return () => {
-      mm.revert();
-    };
-  }, [usePinnedHorizontal, visibleProjects.length]);
-
   useEffect(() => {
     if (!selectedProject) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape') setSelectedProject(null);
-    };
-    const prior = document.body.style.overflow;
+    returnFocusRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', onKey);
+
+    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 10);
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setSelectedProject(null);
+        return;
+      }
+      if (e.key === 'Tab' && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll(
+          'button, a[href], input, [tabindex]:not([tabindex="-1"])'
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prior;
-      document.removeEventListener('keydown', onKey);
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      if (returnFocusRef.current instanceof HTMLElement) {
+        returnFocusRef.current.focus();
+      }
     };
   }, [selectedProject]);
 
@@ -119,36 +97,19 @@ export default function Projects({ limit, enableHorizontal = false }) {
     return project.screenshot || LOCAL_FALLBACK_SCREENSHOT;
   };
 
-  const handleImageError = (id) => {
-    setFallbackImages((prev) => ({ ...prev, [id]: true }));
+  const handleTabKeyDown = (e, idx) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const nextIdx =
+      e.key === 'ArrowRight'
+        ? (idx + 1) % FILTER_CATEGORIES.length
+        : (idx - 1 + FILTER_CATEGORIES.length) % FILTER_CATEGORIES.length;
+    setActiveCategory(FILTER_CATEGORIES[nextIdx]);
+    tabRefs.current[nextIdx]?.focus();
   };
 
-  const handleCardPointerMove = (e) => {
-    if (window.matchMedia('(pointer: coarse)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const card = e.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const px = x / Math.max(1, rect.width) - 0.5;
-    const py = y / Math.max(1, rect.height) - 0.5;
-    card.style.setProperty('--card-x', `${x.toFixed(1)}px`);
-    card.style.setProperty('--card-y', `${y.toFixed(1)}px`);
-    card.style.transform = `perspective(950px) rotateX(${(-py * 5).toFixed(
-      2
-    )}deg) rotateY(${(px * 5).toFixed(2)}deg)`;
-  };
-
-  const handleCardPointerLeave = (e) => {
-    e.currentTarget.style.transform = '';
-  };
-
-  const renderMissionCard = (project, extraClass = '') => (
-    <article
-      className={`tactical-panel mission-card h-100 ${extraClass}`}
-      onPointerMove={handleCardPointerMove}
-      onPointerLeave={handleCardPointerLeave}
-    >
+  const renderCard = (project, extraClass = '') => (
+    <article className={`tactical-panel mission-card h-100 ${extraClass}`.trim()}>
       <span className="hud-bracket tl" aria-hidden="true" />
       <span className="hud-bracket tr" aria-hidden="true" />
       <span className="hud-bracket bl" aria-hidden="true" />
@@ -158,97 +119,95 @@ export default function Projects({ limit, enableHorizontal = false }) {
         type="button"
         className="project-preview-box"
         onClick={() => setSelectedProject(project)}
-        aria-label={`Inspect ${project.title}`}
+        aria-label={`Quick view ${project.title}`}
       >
         <img
           src={getImageSrc(project)}
-          alt={`${project.title} ${project.isBrandedPreview ? 'branded preview' : 'interface workflow'}`}
-          className="project-preview-img"
+          alt={`${project.title} ${project.isBrandedPreview ? 'architecture preview' : 'workflow diagram'}`}
+          width="600"
+          height="320"
           loading="lazy"
-          onError={() => handleImageError(project.id)}
+          className="project-preview-img"
+          onError={() => setFallbackImages((prev) => ({ ...prev, [project.id]: true }))}
         />
         <span className="mission-img-badge">
-          {project.isBrandedPreview ? 'ARCHITECTURE PREVIEW' : 'WORKFLOW DIAGRAM'}
+          {project.screenshots?.length
+            ? 'Application screenshot'
+            : project.isBrandedPreview
+            ? 'Architecture preview'
+            : 'Workflow diagram'}
         </span>
       </button>
 
       <div className="project-card-body">
-        <div className="mission-meta-header">
-          <span className="mono-label accent-text">MISSION ID: {project.missionId}</span>
-          <span className="mono-label">CLASSIFICATION: {project.category.toUpperCase()}</span>
+        <div className="d-flex justify-content-between flex-wrap gap-2">
+          <span className="mono-label gold-text">{project.missionId}</span>
+          <span className="mono-label">{project.category}</span>
         </div>
 
         <h3 className="project-title">
-          <button
-            type="button"
-            className="project-title-btn"
-            onClick={() => setSelectedProject(project)}
-          >
+          <Link to={`/projects/${project.id}`} style={{ color: 'inherit' }}>
             {project.title}
-          </button>
+          </Link>
         </h3>
 
-        <div className="mission-block">
-          <span className="mission-sub-label">OBJECTIVE:</span>
-          <p className="project-description">{project.description}</p>
-        </div>
+        <p className="project-description">{project.description}</p>
 
-        <div className="mission-block">
-          <span className="mission-sub-label">MISSION HIGHLIGHTS:</span>
-          <ul className="project-highlights">
-            {project.highlights.slice(0, 3).map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
+        {project.note && <div className="project-note">{project.note}</div>}
 
-        <div className="mt-auto mb-3">
-          <span className="mission-sub-label d-block mb-2">TECH STACK:</span>
-          <div className="tag-list">
-            {project.stack.slice(0, 6).map((tech) => (
-              <span className="skill-tag" key={tech}>
-                {tech}
-              </span>
-            ))}
-          </div>
+        <div className="tag-list">
+          {project.stack.slice(0, 5).map((tech) => (
+            <span key={tech} className="skill-tag">
+              {tech}
+            </span>
+          ))}
         </div>
 
         <div className="project-card-actions">
+          <Link to={`/projects/${project.id}`} className="btn btn-accent btn-sm">
+            <span>Mission debrief</span>
+            <Icon name="arrowRight" size={14} />
+          </Link>
+
           <button
             type="button"
             className="btn btn-outline-light btn-sm"
             onClick={() => setSelectedProject(project)}
           >
-            BRIEFING
+            <Icon name="eye" size={14} />
+            <span>Quick view</span>
           </button>
 
-          <div className="d-flex align-items-center gap-2">
-            {project.demo && (
-              <a
-                href={project.demo}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-outline-light btn-sm"
-              >
-                VIEW DEMO
-              </a>
-            )}
-            {project.github && (
-              <a
-                href={project.github}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-accent btn-sm magnetic-btn"
-              >
-                <i className="bi bi-github me-1" aria-hidden="true" />
-                {profile.copy.viewSource}
-              </a>
-            )}
-          </div>
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-ghost btn-sm"
+          >
+            <Icon name="github" size={14} />
+            <span>{profile.copy.viewSource}</span>
+          </a>
+
+          {project.demo && (
+            <a
+              href={project.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline-light btn-sm"
+            >
+              <Icon name="external" size={14} />
+              <span>Live demo</span>
+            </a>
+          )}
         </div>
       </div>
     </article>
   );
+
+  const showFeaturedCarousel =
+    typeof limit === 'number' || (activeCategory === 'All' && !searchTerm.trim());
+  const featured = showFeaturedCarousel ? visibleProjects.slice(0, 3) : [];
+  const remaining = showFeaturedCarousel ? visibleProjects.slice(3) : visibleProjects;
 
   return (
     <section id="projects" className="section-padding section-alt">
@@ -260,92 +219,57 @@ export default function Projects({ limit, enableHorizontal = false }) {
             description={profile.copy.projectsDescription}
           />
 
-          <div className="d-flex flex-wrap align-items-center gap-2">
-            <div className="view-switch-group d-lg-none" role="group" aria-label="Mobile card layout">
-              <button
-                type="button"
-                aria-pressed={mobileLayout === 'swipe'}
-                className={`view-switch-btn ${mobileLayout === 'swipe' ? 'active' : ''}`}
-                onClick={() => setMobileLayout('swipe')}
-              >
-                SWIPE
-              </button>
-              <button
-                type="button"
-                aria-pressed={mobileLayout === 'stack'}
-                className={`view-switch-btn ${mobileLayout === 'stack' ? 'active' : ''}`}
-                onClick={() => setMobileLayout('stack')}
-              >
-                STACK
-              </button>
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-outline-light btn-sm"
+          >
+            <Icon name="github" size={15} />
+            <span>GitHub profile</span>
+          </a>
+        </div>
+
+        {typeof limit !== 'number' && (
+          <div className="cert-toolbar tactical-panel mb-4">
+            <div className="filter-bar" role="tablist" aria-label="Filter projects by category">
+              {FILTER_CATEGORIES.map((category, idx) => (
+                <button
+                  key={category}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeCategory === category}
+                  tabIndex={activeCategory === category ? 0 : -1}
+                  className={`filter-btn ${activeCategory === category ? 'active' : ''}`}
+                  onClick={() => setActiveCategory(category)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                >
+                  {category}
+                </button>
+              ))}
             </div>
 
-            {!usePinnedHorizontal && (
-              <div className="view-switch-group d-none d-lg-inline-flex" role="group" aria-label="Mission layout">
-                <button
-                  type="button"
-                  aria-pressed={viewMode === 'grid'}
-                  className={`view-switch-btn ${viewMode === 'grid' ? 'active' : ''}`}
-                  onClick={() => setViewMode('grid')}
-                >
-                  GRID
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={viewMode === 'showcase'}
-                  className={`view-switch-btn ${viewMode === 'showcase' ? 'active' : ''}`}
-                  onClick={() => setViewMode('showcase')}
-                >
-                  SHOWCASE
-                </button>
-              </div>
-            )}
-
-            <a
-              href={profile.github}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-outline-light btn-sm"
-            >
-              <i className="bi bi-github me-2" aria-hidden="true" />
-              GITHUB PROFILE
-            </a>
+            <div className="cert-search-box">
+              <Icon name="search" size={15} />
+              <input
+                type="search"
+                className="cert-search-input"
+                placeholder="Search project or stack..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                aria-label="Search projects"
+              />
+            </div>
           </div>
-        </div>
-
-        <div className="cert-toolbar tactical-panel mb-4">
-          <div className="filter-bar mb-0" role="tablist" aria-label="Filter missions by category">
-            {FILTER_CATEGORIES.map((category) => (
-              <button
-                key={category}
-                type="button"
-                role="tab"
-                aria-selected={activeCategory === category}
-                className={`filter-btn ${activeCategory === category ? 'active' : ''}`}
-                onClick={() => setActiveCategory(category)}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-
-          <div className="cert-search-box">
-            <i className="bi bi-search" aria-hidden="true" />
-            <input
-              type="search"
-              className="cert-search-input"
-              placeholder="Search mission or stack..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              aria-label="Search missions"
-            />
-          </div>
-        </div>
+        )}
 
         {visibleProjects.length === 0 ? (
           <div className="tactical-panel text-center p-5">
-            <h3 className="h5 mb-2">NO MATCHING MISSIONS FOUND</h3>
-            <p className="mb-3">Try clearing your search or selecting &quot;All&quot;.</p>
+            <h3 className="h4 mb-2">No matching projects found</h3>
+            <p className="secondary-text mb-3">Try clearing your search or selecting All.</p>
             <button
               type="button"
               className="btn btn-outline-light btn-sm"
@@ -354,140 +278,46 @@ export default function Projects({ limit, enableHorizontal = false }) {
                 setSearchTerm('');
               }}
             >
-              RESET FILTERS
+              Reset filters
             </button>
           </div>
-        ) : usePinnedHorizontal ? (
+        ) : (
           <>
-            <div ref={pinWrapRef} className="horizontal-mission-viewport d-none d-lg-block">
-              <div className="horizontal-progress-header">
-                <span className="mono-label accent-text">
-                  // HORIZONTAL MISSION STREAM ({visibleProjects.length} OPERATIONS)
-                </span>
-                <div className="horizontal-progress-track">
-                  <div ref={progressBarRef} className="horizontal-progress-fill" />
-                </div>
-              </div>
-
-              <div ref={trackRef} className="horizontal-mission-track">
-                <div className="horizontal-intro-panel tactical-panel">
-                <span className="hud-bracket tl" aria-hidden="true" />
-                <span className="hud-bracket br" aria-hidden="true" />
-                <span className="mono-label accent-text">// BRIEFING</span>
-                <h3 className="h2 mt-2 mb-3">TACTICAL MISSION LOGS</h3>
-                <p className="mb-4">
-                  Scroll vertically on desktop to pan horizontally through all{' '}
-                  {visibleProjects.length} verified GitHub operations, or click any card
-                  for a full technical briefing.
-                </p>
-                <span className="mono-label">SCROLL TO ADVANCE →</span>
-              </div>
-
-              {visibleProjects.map((project) => (
-                <div className="horizontal-mission-slide" key={project.id}>
-                  {renderMissionCard(project)}
-                </div>
-              ))}
-
-              <div className="horizontal-end-panel tactical-panel">
-                <span className="mono-label accent-text">// ARCHIVE COMPLETE</span>
-                <h3 className="h3 mt-2 mb-3">EXPLORE ALL REPOSITORIES</h3>
-                <p className="mb-4">
-                  Inspect additional source files, commits, and documentation on GitHub.
-                </p>
-                <a
-                  href={profile.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-accent magnetic-btn"
-                >
-                  <i className="bi bi-github me-2" aria-hidden="true" />
-                  OPEN GITHUB PROFILE
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div className="d-lg-none">
-            {mobileLayout === 'swipe' ? (
-              <>
+            {featured.length > 0 && (
+              <div className="mb-4">
                 <div className="d-flex justify-content-between align-items-center mb-2">
-                  <span className="mono-label accent-text">
-                    // SWIPE MISSION STREAM ({visibleProjects.length})
-                  </span>
-                  <span className="mono-label">DRAG OR SWIPE &rarr;</span>
+                  <span className="mono-label arc-text">// Featured projects</span>
+                  <span className="mono-label d-lg-none">Swipe &rarr;</span>
                 </div>
-                <div className="swipe-carousel-track">
-                  {visibleProjects.map((project) => (
-                    <div className="swipe-carousel-slide" key={project.id}>
-                      {renderMissionCard(project)}
+                <div className="featured-snap-track">
+                  {featured.map((project) => (
+                    <div className="featured-snap-slide" key={project.id}>
+                      {renderCard(project)}
                     </div>
                   ))}
                 </div>
-              </>
-            ) : (
+              </div>
+            )}
+
+            {remaining.length > 0 && (
               <div className="row g-4">
-                {visibleProjects.map((project) => (
-                  <div className="col-12 col-md-6" key={project.id}>
-                    {renderMissionCard(project)}
+                {remaining.map((project) => (
+                  <div className="col-md-6" key={project.id}>
+                    {renderCard(project)}
                   </div>
                 ))}
               </div>
             )}
-          </div>
           </>
-        ) : mobileLayout === 'swipe' ? (
-          <>
-            <div className="d-lg-none">
-              <div className="d-flex justify-content-between align-items-center mb-2">
-                <span className="mono-label accent-text">
-                  // SWIPE MISSION STREAM ({visibleProjects.length})
-                </span>
-                <span className="mono-label">DRAG OR SWIPE &rarr;</span>
-              </div>
-              <div className="swipe-carousel-track">
-                {visibleProjects.map((project) => (
-                  <div className="swipe-carousel-slide" key={project.id}>
-                    {renderMissionCard(project)}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="row g-4 d-none d-lg-flex">
-              {visibleProjects.map((project) => (
-                <div
-                  className={viewMode === 'showcase' ? 'col-12' : 'col-md-6'}
-                  key={project.id}
-                >
-                  {renderMissionCard(
-                    project,
-                    viewMode === 'showcase' ? 'project-card-showcase' : ''
-                  )}
-                </div>
-              ))}
-            </div>
-          </>
-        ) : (
-          <div className="row g-4">
-            {visibleProjects.map((project) => (
-              <div
-                className={viewMode === 'showcase' ? 'col-12' : 'col-md-6'}
-                key={project.id}
-              >
-                {renderMissionCard(
-                  project,
-                  viewMode === 'showcase' ? 'project-card-showcase' : ''
-                )}
-              </div>
-            ))}
-          </div>
         )}
 
         {typeof limit === 'number' && profile.projects.length > limit && (
           <div className="section-action">
-            <Link to="/projects" className="btn btn-outline-light magnetic-btn">
-              {profile.copy.viewAllProjects} ({profile.projects.length})
-              <i className="bi bi-arrow-right ms-2" aria-hidden="true" />
+            <Link to="/projects" className="btn btn-outline-light">
+              <span>
+                {profile.copy.viewAllProjects} ({profile.projects.length})
+              </span>
+              <Icon name="arrowRight" size={16} />
             </Link>
           </div>
         )}
@@ -501,7 +331,8 @@ export default function Projects({ limit, enableHorizontal = false }) {
             if (e.target === e.currentTarget) setSelectedProject(null);
           }}
         >
-          <section
+          <div
+            ref={modalRef}
             className="modal-panel"
             role="dialog"
             aria-modal="true"
@@ -509,92 +340,72 @@ export default function Projects({ limit, enableHorizontal = false }) {
           >
             <div className="modal-panel-header">
               <div>
-                <span className="eyebrow">
-                  {selectedProject.missionId} // {selectedProject.classification}
+                <span className="mono-label gold-text">
+                  {selectedProject.missionId} · {selectedProject.category}
                 </span>
-                <h2 id="project-modal-title" className="mt-2 mb-0">
+                <h2 id="project-modal-title" className="h4 mb-0 mt-1">
                   {selectedProject.title}
                 </h2>
               </div>
               <button
+                ref={closeBtnRef}
                 type="button"
                 className="modal-close-btn"
-                aria-label="Close mission briefing"
                 onClick={() => setSelectedProject(null)}
+                aria-label="Close project quick view"
               >
-                <i className="bi bi-x-lg" />
+                <Icon name="x" size={18} />
               </button>
             </div>
 
-            <div className="modal-panel-body">
-              <div className="modal-preview-image-wrap mb-4">
-                <img
-                  src={getImageSrc(selectedProject)}
-                  alt={`${selectedProject.title} preview`}
-                  className="modal-preview-image"
-                  onError={() => handleImageError(selectedProject.id)}
-                />
-              </div>
-
-              <p className="mb-3">{selectedProject.description}</p>
-
+            <div className="modal-panel-body d-grid gap-3">
+              <img
+                src={getImageSrc(selectedProject)}
+                alt={`${selectedProject.title} preview`}
+                className="project-preview-img rounded"
+                style={{ height: '240px', border: '1px solid var(--border-primary)' }}
+              />
+              <p className="mb-0 secondary-text">{selectedProject.description}</p>
               {selectedProject.note && (
-                <p className="project-note mb-4">
-                  <i className="bi bi-info-circle me-2" aria-hidden="true" />
-                  {selectedProject.note}
-                </p>
+                <div className="project-note">{selectedProject.note}</div>
               )}
-
-              <h3 className="h6 mb-2">MISSION HIGHLIGHTS</h3>
-              <ul className="modal-highlights-list mb-4">
-                {selectedProject.highlights.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-
-              <h3 className="h6 mb-2">TECH STACK</h3>
+              <div>
+                <div className="mono-label arc-text mb-2">Key features</div>
+                <ul className="project-highlights mb-0">
+                  {selectedProject.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              </div>
               <div className="tag-list">
-                {selectedProject.stack.map((tech) => (
-                  <span className="skill-tag" key={tech}>
-                    {tech}
+                {selectedProject.stack.map((t) => (
+                  <span key={t} className="skill-tag">
+                    {t}
                   </span>
                 ))}
               </div>
             </div>
 
             <div className="modal-panel-footer">
-              <button
-                type="button"
-                className="btn btn-outline-light btn-sm"
+              <Link
+                to={`/projects/${selectedProject.id}`}
+                className="btn btn-accent btn-sm"
                 onClick={() => setSelectedProject(null)}
               >
-                CLOSE
-              </button>
-              <div className="d-flex gap-2">
-                {selectedProject.demo && (
-                  <a
-                    href={selectedProject.demo}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-outline-light btn-sm"
-                  >
-                    VIEW DEMO <i className="bi bi-box-arrow-up-right ms-1" />
-                  </a>
-                )}
-                {selectedProject.github && (
-                  <a
-                    href={selectedProject.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-accent btn-sm"
-                  >
-                    <i className="bi bi-github me-1" aria-hidden="true" />
-                    {profile.copy.viewSource}
-                  </a>
-                )}
-              </div>
+                <span>Open full mission debrief</span>
+                <Icon name="arrowRight" size={14} />
+              </Link>
+              <a
+                href={selectedProject.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-outline-light btn-sm"
+              >
+                <Icon name="github" size={14} />
+                <span>View source</span>
+              </a>
             </div>
-          </section>
+          </div>
         </div>
       )}
     </section>

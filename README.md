@@ -1,49 +1,32 @@
-# Sudinesh Reddy Vuluvala — Portfolio
+# Sudinesh Reddy Vuluvala — Developer Portfolio
 
-A high-craft, bespoke portfolio engineered with **React 19**, **Vite 7**, **React Router DOM (`BrowserRouter`)**, **Bootstrap 5**, **Bootstrap Icons**, and an **Editorial Bento + Swiss Precision** design system (`Obsidian Dark` & `Editorial Light` dual themes).
+Personal portfolio built with **React 19**, **Vite 7**, **React Router 7**, **Bootstrap 5 (grid & utilities)**, **GSAP**, and **EmailJS**, deployed on Vercel at [https://sudinesh-portfolio.vercel.app](https://sudinesh-portfolio.vercel.app).
 
-## Highlights & Architecture
+## Implemented Features
+- **Stark-Tech HUD & Editorial Light Theme:** Dark Marvel-inspired palette (`#07090E`, `#0F131C`, `#E23636`, `#F5B544`, `#5CD6FF`) with a persisted Editorial Light theme toggle and self-hosted `Rajdhani`, `Inter`, and `JetBrains Mono` fonts.
+- **Interactive Navigation & Quick Jump (`Ctrl/Cmd+K`):** Sticky navbar with `IntersectionObserver` active section tracking, keyboard-accessible command palette, and skip-to-content link.
+- **Interactive Dossier Terminal:** Read-only terminal card supporting `whoami`, `skills`, `projects`, `certs`, `contact`, `clear`, and `help` (plus touch preset buttons).
+- **Evidence-Backed Skills:** Interactive skill chips showing which documented projects or credentials support each technology.
+- **Projects & Mission Debrief Routes (`/projects` & `/projects/:id`):** Category filters, search, quick-view modal, and dedicated per-project debrief pages.
+- **Experience & Credentials Vault (`/experience` & `/certifications`):** Internship timeline linked to certificates, category-filtered certificate gallery, and accessible lightbox with PDF downloads.
+- **Contact (`/contact`):** EmailJS integration with field validation, honeypot, cooldown, `aria-live` status announcements, and a `mailto:` fallback.
+- **SEO & Security:** Per-route `usePageMeta`, `robots.txt`, `sitemap.xml`, `og-image.png`, JSON-LD `Person` schema, post-build route prerendering (`scripts/prerender.mjs`), and security headers in `vercel.json`.
 
-- **Editorial Bento Hero Matrix**: Asymmetrical bento grid combining editorial serif + geometric typography, live status telemetry, framed portrait dossier with crosshair markers, and a 4-metric impact matrix.
-- **Interactive Security & Portfolio CLI Terminal (`sudinesh@sec-ops:~`)**: Visitors can click preset commands (`whoami`, `skills`, `projects`, `certs`, `contact`, `clear`) or type custom commands directly in the terminal.
-- **Command Palette (`Ctrl+K` / `Quick Jump`)**: Instant keyboard-accessible navigator to jump to any route, inspect case studies, copy contact email, download the CV, or toggle color themes.
-- **Dual Theme Engine (`Obsidian Dark` & `Editorial Light`)**: Persistent theme switcher (`localStorage`) with custom CSS variables, architectural grid backdrop, and radial ambient illumination.
-- **Interactive Filtering & Search**:
-  - **Technical Arsenal (`Skills`)**: Filterable across `All Domains`, `Security`, `Engineering`, `AI & Data`, and `Core`.
-  - **Case Studies (`Projects`)**: System architecture pipeline step-by-step visualization and domain filtering.
-  - **Verified Credentials Vault (`Certifications`)**: Category tabs (`All`, `Cybersecurity`, `Internships`, `AI, Data & Quantum`), live search input, and an interactive Lightbox Inspector with keyboard (`←` / `→` / `Esc`) navigation.
-  - **Direct Dispatch (`Contact`)**: One-click clipboard copy for email, phone, and formatted inquiry text alongside `mailto:` client launch.
-
-## Run locally
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Vite normally starts at `http://localhost:5173`.
-
-## Production build
+## Production Build
 
 ```bash
 npm run build
-npm run preview
 ```
 
-## Routes
-
-- `/` — Home (Editorial Bento Hero, Core Capabilities, Technical Arsenal, Featured Case Studies, Career Ledger, Academic Dossier, Verified Credentials)
-- `/projects` — Case Studies with System Architecture Pipelines & Domain Filter
-- `/experience` — Career & Internship Ledger
-- `/certifications` — Verified Credentials Vault with Category Filter, Search & Lightbox Modal
-- `/education` — Academic Dossier & Executive Summary
-- `/contact` — Direct Dispatch & Communications Hub
-- `*` — 404 Route Unresolved
-
-## Assets
-
-- `public/profile.jpg` — Professional profile photograph
-- `public/hero.jpg` — Outdoor banner photograph
-- `public/Sudinesh_Reddy_Vuluvala_CV.pdf` — Resume PDF linked across all Download CV actions and Command Palette
-- `public/certificates/` — JPG preview images rendered from the certificate PDFs
-- `public/certificate-pdfs/` — Original certificate PDFs
+## Environment Variables (EmailJS)
+Copy `.env.example` to `.env.local` and set:
+- `VITE_EMAILJS_SERVICE_ID`
+- `VITE_EMAILJS_TEMPLATE_ID`
+- `VITE_EMAILJS_PUBLIC_KEY`
