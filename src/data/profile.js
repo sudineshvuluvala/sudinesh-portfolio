@@ -1,10 +1,9 @@
 const profile = {
   name: 'Sudinesh Reddy Vuluvala',
   shortName: 'SUDINESH REDDY',
-  headline: 'Python and Full-Stack Developer',
-  // TODO(owner): confirm graduation status (graduated vs completing B.Tech in 2026)
+  headline: 'Python Developer | Full Stack Developer',
   secondaryHeadline:
-    'Computer Science & Engineering student (B.Tech, 2022-2026) focused on Python and full-stack web development, with supporting strengths in applied machine learning and cybersecurity.',
+    'Computer Science & Engineering graduate focused on Python development, full-stack applications, cybersecurity, and applied machine learning.',
   location: 'Nandyal, Andhra Pradesh, India',
   phone: '+91 76610 20602',
   email: 'sudineshreddy@gmail.com',
@@ -17,13 +16,11 @@ const profile = {
   heroImage: '/hero.webp',
   availability: 'Available for opportunities',
   introduction:
-    'Python and Full-Stack Developer building Django, Flask, and React applications backed by MySQL and SQLite, with supporting experience in applied machine learning and cybersecurity.',
+    'Computer Science & Engineering graduate focused on Python development, full-stack applications, cybersecurity, and applied machine learning.',
   aboutParagraphs: [
-    // TODO(owner): confirm graduation status (graduated vs completing B.Tech in 2026)
-    'I am a Computer Science and Engineering student (B.Tech, 2022-2026) at SVR Engineering College (affiliated to JNTU Anantapur) focused on Python and full-stack web development, with supporting strengths in applied machine learning and cybersecurity.',
-    // TODO(owner): add Codegnan Python Full Stack training details if applicable
-    'Through five internships across application development, cybersecurity, and ethical hacking, I have built practical experience in Flask and Django backends, relational database design, and foundational security analysis.',
-    'I enjoy turning technical requirements into clean, reliable software, whether that means designing normalized SQL schemas, implementing role-based portals, or evaluating machine learning classifiers.',
+    'I am a Computer Science and Engineering graduate (B.Tech, 2026) from SVR Engineering College (affiliated to JNTU Anantapur) with a focus on Python development, full-stack web applications, cybersecurity, and applied machine learning.',
+    'Through five internships across cybersecurity, ethical hacking, and web/mobile application development, I have built practical experience in vulnerability assessment, network security, relational database design, and building Django and Flask web applications.',
+    'I enjoy turning complex technical requirements into clean, reliable software, whether that means designing normalized SQL schemas, implementing role-based backend portals, or experimenting with ensemble machine learning classifiers.',
   ],
   navigation: [
     { code: '01', label: 'Home', path: '/' },
@@ -35,10 +32,10 @@ const profile = {
     { code: '07', label: 'Contact', path: '/contact' },
   ],
   quickStats: [
-    { label: 'Projects', value: 8, suffix: '', detail: 'GitHub repositories' },
-    { label: 'Internships', value: 5, suffix: '', detail: 'Completed roles' },
-    { label: 'Certificates', value: 12, suffix: '', detail: 'Verified credentials' },
-    { label: 'B.Tech CSE', value: 2026, suffix: '', detail: 'Cohort 2022-2026' },
+    { label: 'Projects', value: 8, detail: 'GitHub Repositories' },
+    { label: 'Internships', value: 5, detail: 'Completed Internships' },
+    { label: 'Certificates', value: 13, detail: 'Industry Certificates' },
+    { label: 'B.Tech CSE', value: 2026, detail: 'JNTU Anantapur' },
   ],
   copy: {
     brandName: 'SUDINESH REDDY',
@@ -46,42 +43,42 @@ const profile = {
     previewResume: 'Preview resume',
     downloadCV: 'Full CV (PDF)',
     home: 'Home',
-    aboutEyebrow: '// Agent dossier',
+    aboutEyebrow: '// S.H.I.E.L.D. Agent Dossier',
     aboutTitle: 'About',
-    skillsEyebrow: '// Stark-tech arsenal',
+    skillsEyebrow: '// Iron Legion Arsenal',
     skillsTitle: 'Skills',
     skillsDescription:
-      'Every listed skill links to documented projects, internships, or verified certificates. Tools without a direct project link are grouped separately.',
-    projectsEyebrow: '// Mission archive',
+      'Programming languages, web frameworks, databases, machine learning libraries, and security tools. Click or hover any skill to see where it is used.',
+    projectsEyebrow: '// Avengers Initiative',
     projectsTitle: 'Projects',
     projectsDescription:
-      'Full-stack web applications, applied machine learning workflows, and relational SQL systems from my GitHub repositories.',
-    experienceEyebrow: '// Field record',
+      'Full-stack applications, machine learning workflows, and relational database systems from my GitHub repositories.',
+    experienceEyebrow: '// S.H.I.E.L.D. Field Record',
     experienceTitle: 'Experience',
     experienceDescription:
-      'Internships across web/mobile application development, cybersecurity, and ethical hacking.',
-    educationEyebrow: '// Academic foundation',
+      'Hands-on internship experiences across cybersecurity, ethical hacking, and application development.',
+    educationEyebrow: '// Academy & Clearances',
     educationTitle: 'Education',
     educationDescription:
       'Formal Computer Science & Engineering education and academic progression.',
-    certEyebrow: '// Credentials vault',
+    certEyebrow: '// Credentials Vault',
     certTitle: 'Certifications',
     certDescription:
-      'Verified industry certificates and internship credentials with previews and downloadable PDFs.',
+      '13 verified industry certificates and internship credentials with previews and downloadable PDFs.',
     viewAllProjects: 'View all projects',
     viewAllCertifications: 'View all certifications',
     exploreWork: 'View projects',
     getInTouch: 'Contact me',
-    contactEyebrow: '// Open channel',
+    contactEyebrow: '// Open Channel',
     contactTitle: 'Contact',
     contactDescription:
-      'Have a project, role, or collaboration in mind? Send a message directly.',
+      'Have a project, collaboration, or opportunity? Send a message directly.',
     notFoundEyebrow: '// 404 — Sector unresolved',
     notFoundTitle: 'Page not found',
     notFoundDescription:
       'The requested route has moved or does not exist on this site.',
     footerTagline:
-      'Python and Full-Stack Developer building practical web applications, relational database systems, and security-aware software.',
+      'Computer Science & Engineering graduate building practical Python, full-stack, and security-focused applications.',
     footerCopyright: 'Sudinesh Reddy Vuluvala',
     certificatePreview: 'Certificate preview',
     preview: 'View certificate',
@@ -93,102 +90,107 @@ const profile = {
   },
   pageHeaders: {
     projects: {
-      eyebrow: '// Mission archive',
+      eyebrow: '// Avengers Initiative',
       title: 'Projects',
       subtitle:
         'Full-stack applications, machine learning workflows, and SQL database systems from my GitHub profile.',
     },
     experience: {
-      eyebrow: '// Field record',
+      eyebrow: '// S.H.I.E.L.D. Field Record',
       title: 'Experience',
       subtitle:
-        'Internships across application development, cybersecurity, and ethical hacking.',
+        'Internships across cybersecurity, ethical hacking, and web/mobile application development.',
     },
     certifications: {
-      eyebrow: '// Credentials vault',
+      eyebrow: '// Credentials Vault',
       title: 'Certifications',
       subtitle:
-        'Verified industry certificates and internship credentials with previews and downloadable PDFs.',
+        '13 verified industry certificates and internship credentials with previews and downloadable PDFs.',
     },
     education: {
-      eyebrow: '// Academic foundation',
+      eyebrow: '// Academy & Clearances',
       title: 'Education',
       subtitle: 'Computer Science & Engineering degree and academic background.',
     },
     contact: {
-      eyebrow: '// Open channel',
+      eyebrow: '// Open Channel',
       title: 'Contact',
       subtitle:
         'Send a message directly via EmailJS or connect through GitHub and LinkedIn.',
     },
   },
-  // Evidence-backed skills: each item maps to verified projects or credentials
   skills: [
     {
       code: 'SYS-01',
-      title: 'Languages',
+      title: 'Primary Stack',
       items: [
         { name: 'Python', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system', 'airport-operations-control', 'notes-management-system'] },
+        { name: 'Java', usedIn: [], evidence: 'Academic coursework & OOP foundations' },
+        { name: 'C', usedIn: [], evidence: 'Academic coursework & systems programming' },
         { name: 'JavaScript', usedIn: ['ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce'] },
         { name: 'SQL', usedIn: ['flight-reservation-system', 'airport-operations-control', 'smart-placement-portal'] },
-        { name: 'HTML5', usedIn: ['smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system'] },
-        { name: 'CSS3', usedIn: ['smart-placement-portal', 'smartcart-ecommerce'] },
       ],
     },
     {
       code: 'SYS-02',
-      title: 'Backend & Frameworks',
+      title: 'Frontend Systems',
+      items: [
+        { name: 'React', usedIn: ['ai-customer-support-helpdesk'] },
+        { name: 'HTML5', usedIn: ['smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system'] },
+        { name: 'CSS3', usedIn: ['smart-placement-portal', 'smartcart-ecommerce'] },
+        { name: 'Bootstrap 5', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system', 'notes-management-system'] },
+        { name: 'Jinja2', usedIn: ['employee-management-system'] },
+        { name: 'Chart.js', usedIn: ['aamd-oelac'] },
+      ],
+    },
+    {
+      code: 'SYS-03',
+      title: 'Backend Systems',
       items: [
         { name: 'Flask', usedIn: ['ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system', 'notes-management-system'] },
         { name: 'Django', usedIn: ['aamd-oelac'] },
-        { name: 'React', usedIn: ['ai-customer-support-helpdesk'] },
         { name: 'REST APIs', usedIn: ['ai-customer-support-helpdesk'] },
-        { name: 'Jinja2', usedIn: ['employee-management-system'] },
-        { name: 'Bootstrap 5', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system', 'notes-management-system'] },
         { name: 'Flask-WTF', usedIn: ['employee-management-system'] },
         { name: 'Alembic', usedIn: ['smart-placement-portal'] },
       ],
     },
     {
-      code: 'SYS-03',
-      title: 'Databases & Caching',
+      code: 'SYS-04',
+      title: 'Database Systems',
       items: [
         { name: 'MySQL', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'employee-management-system', 'flight-reservation-system'] },
         { name: 'SQLite', usedIn: ['smartcart-ecommerce', 'notes-management-system'] },
+        { name: 'SQLAlchemy', usedIn: ['smart-placement-portal'] },
         { name: 'Redis', usedIn: ['smart-placement-portal'] },
       ],
     },
     {
-      code: 'SYS-04',
-      title: 'Applied ML & Data',
+      code: 'SYS-05',
+      title: 'Specialized Systems',
       items: [
+        { name: 'Machine Learning', usedIn: ['aamd-oelac'] },
+        { name: 'Ensemble Learning', usedIn: ['aamd-oelac'] },
         { name: 'Scikit-learn', usedIn: ['aamd-oelac'] },
         { name: 'Pandas', usedIn: ['aamd-oelac'] },
         { name: 'NumPy', usedIn: ['aamd-oelac'] },
-        { name: 'Chart.js', usedIn: ['aamd-oelac'] },
+        { name: 'Cybersecurity', usedIn: ['aamd-oelac'], evidence: 'Google, IBM, Cisco & Palo Alto Cybersecurity internships/certs' },
+        { name: 'Ethical Hacking', usedIn: [], evidence: 'EduSkills & Blackbuck Ethical Hacking internships' },
+        { name: 'Vulnerability Assessment', usedIn: [], evidence: 'Cybersecurity & Ethical Hacking internships' },
+        { name: 'Network Security', usedIn: [], evidence: 'Palo Alto & Cisco Cybersecurity credentials' },
       ],
     },
     {
-      code: 'SYS-05',
-      title: 'Security & Tooling',
-      items: [
-        { name: 'Git & GitHub', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce'] },
-        { name: 'Linux', usedIn: [], evidence: 'Google Cybersecurity Certificate' },
-        { name: 'SIEM', usedIn: [], evidence: 'Google Cybersecurity Certificate' },
-      ],
-    },
-    {
-      // TODO(owner): tie these tools to specific projects or lab write-ups if applicable
       code: 'SYS-06',
-      title: 'Familiar with',
-      isFamiliar: true,
+      title: 'Tools and Equipment',
       items: [
-        { name: 'Java', usedIn: [], evidence: 'Academic coursework' },
-        { name: 'C', usedIn: [], evidence: 'Academic coursework' },
-        { name: 'Nmap', usedIn: [], evidence: 'Cybersecurity training' },
-        { name: 'Wireshark', usedIn: [], evidence: 'Cybersecurity training' },
-        { name: 'Burp Suite', usedIn: [], evidence: 'Ethical hacking training' },
-        { name: 'Metasploit', usedIn: [], evidence: 'Ethical hacking training' },
+        { name: 'Git', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce'] },
+        { name: 'GitHub', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce'] },
+        { name: 'Linux', usedIn: [], evidence: 'Google Cybersecurity Professional Certificate V2' },
+        { name: 'Nmap', usedIn: [], evidence: 'Ethical Hacking & Cybersecurity training' },
+        { name: 'Wireshark', usedIn: [], evidence: 'Network Security & Ethical Hacking training' },
+        { name: 'Burp Suite', usedIn: [], evidence: 'Web application security training' },
+        { name: 'Metasploit', usedIn: [], evidence: 'Ethical Hacking training' },
+        { name: 'SIEM', usedIn: [], evidence: 'Google Cybersecurity Professional Certificate V2' },
       ],
     },
   ],
@@ -198,10 +200,10 @@ const profile = {
       missionId: 'OP-01',
       title: 'Automated Android Malware Detection Using Optimal Ensemble Learning',
       category: 'Machine Learning',
-      classification: 'Machine Learning · Cybersecurity',
+      classification: 'MACHINE LEARNING · CYBERSECURITY',
       categories: ['Machine Learning', 'Cybersecurity', 'Full Stack'],
       screenshot: '/projects/android-malware-detection.svg',
-      screenshots: [], // TODO(owner): add real application screenshots
+      screenshots: [],
       isBrandedPreview: true,
       description:
         'A Django web application classifying Android applications as malware or benign using permission and API-call features with LS-SVM, KELM, and RRVFLN models tuned via Hunter-Prey Optimization.',
@@ -209,7 +211,7 @@ const profile = {
         'Manual analysis of Android permissions and API calls does not scale when screening suspicious APK feature sets.',
       role: 'Solo developer — built the Django web interface, preprocessing pipeline, and ensemble evaluation dashboard.',
       learned:
-        'Integrating scikit-learn/NumPy model pipelines into Django and presenting evaluation metrics clearly via Chart.js.',
+        'Integrating scikit-learn and NumPy ensemble pipelines into Django and presenting evaluation metrics via Chart.js.',
       note: 'Disclaimer: The repository documents a 500-sample synthetic demonstration dataset for workflow evaluation rather than real-world malware benchmarks.',
       highlights: [
         'Combines LS-SVM, KELM, and RRVFLN classifiers with accuracy-weighted ensemble voting.',
@@ -219,18 +221,17 @@ const profile = {
       stack: ['Python', 'Django', 'MySQL', 'Scikit-learn', 'Pandas', 'NumPy', 'Bootstrap'],
       github:
         'https://github.com/sudineshvuluvala/Automated-Android-Malware-Detection-Using-Optimal-Ensemble-Learning',
-      demo: '', // TODO(owner): add live demo URL if deployed
+      demo: '',
     },
     {
       id: 'ai-customer-support-helpdesk',
       missionId: 'OP-02',
-      // TODO(owner): confirm whether this project uses real AI/LLM calls; otherwise rename to "Customer Support & Helpdesk"
       title: 'AI-Powered Customer Support & Helpdesk',
       category: 'Full Stack',
-      classification: 'Full Stack · Flask + React',
+      classification: 'FULL STACK · FLASK + REACT',
       categories: ['Full Stack', 'Python Development'],
       screenshot: '/projects/ai-customer-support.svg',
-      screenshots: [], // TODO(owner): add real application screenshots
+      screenshots: [],
       isBrandedPreview: true,
       description:
         'A full-stack customer care platform featuring dedicated Admin, Support Agent, and Customer portals with ticket lifecycle management, SLA tracking, a knowledge base, and suggested replies.',
@@ -246,18 +247,18 @@ const profile = {
       ],
       stack: ['Python', 'Flask', 'React', 'MySQL', 'REST APIs', 'Bootstrap'],
       github: 'https://github.com/sudineshvuluvala/ai-customer-support-helpdesk',
-      demo: '', // TODO(owner): add live demo URL if deployed
+      demo: '',
     },
     {
       id: 'smart-placement-portal',
       missionId: 'OP-03',
       title: 'Smart Placement & Internship Portal',
       category: 'Full Stack',
-      classification: 'Full Stack · Flask + Redis',
+      classification: 'FULL STACK · FLASK + REDIS',
       categories: ['Full Stack', 'Python Development'],
       screenshot:
         'https://raw.githubusercontent.com/sudineshvuluvala/Smart-Placement-Internship-Portal/main/docs/workflows/complete_portal_workflow.jpg',
-      screenshots: [], // TODO(owner): add real UI screenshots beyond the workflow diagram
+      screenshots: [],
       isBrandedPreview: false,
       description:
         'A Flask and MySQL 8 web application supporting students from profile creation and resume preparation to job-description skill-gap analysis and placement application tracking.',
@@ -273,17 +274,17 @@ const profile = {
       ],
       stack: ['Python', 'Flask', 'MySQL', 'Redis', 'HTML', 'CSS', 'JavaScript', 'Bootstrap'],
       github: 'https://github.com/sudineshvuluvala/Smart-Placement-Internship-Portal',
-      demo: '', // TODO(owner): add live demo URL if deployed
+      demo: '',
     },
     {
       id: 'smartcart-ecommerce',
       missionId: 'OP-04',
       title: 'SmartCart – E-Commerce Application',
       category: 'Full Stack',
-      classification: 'Full Stack · E-Commerce',
+      classification: 'FULL STACK · E-COMMERCE',
       categories: ['Full Stack', 'Python Development'],
       screenshot: '/projects/smartcart-ecommerce.svg',
-      screenshots: [], // TODO(owner): add real application screenshots
+      screenshots: [],
       isBrandedPreview: true,
       description:
         'A full-stack e-commerce web application built with Flask and SQLite featuring Customer and Admin portals, selective cart checkout, Razorpay payment verification, and PDF tax invoices.',
@@ -299,17 +300,17 @@ const profile = {
       ],
       stack: ['Python', 'Flask', 'SQLite', 'JavaScript', 'HTML', 'CSS', 'Bootstrap'],
       github: 'https://github.com/sudineshvuluvala/SmartCartsqllite-version',
-      demo: '', // TODO(owner): add live demo URL if deployed
+      demo: '',
     },
     {
       id: 'employee-management-system',
       missionId: 'OP-05',
       title: 'Employee Management System (EmployeeHub)',
       category: 'Full Stack',
-      classification: 'Full Stack · Flask + MySQL',
+      classification: 'FULL STACK · FLASK + MYSQL',
       categories: ['Full Stack', 'Python Development'],
       screenshot: '/projects/employee-management.svg',
-      screenshots: [], // TODO(owner): add real application screenshots
+      screenshots: [],
       isBrandedPreview: true,
       description:
         'A responsive employee management system built with Python, Flask, MySQL, and Jinja2 templates featuring Flask-WTF CSRF protection and Gmail SMTP SSL email integration.',
@@ -325,17 +326,17 @@ const profile = {
       ],
       stack: ['Python', 'Flask', 'MySQL', 'Jinja2', 'Bootstrap 5'],
       github: 'https://github.com/sudineshvuluvala/Employee-Management-System',
-      demo: '', // TODO(owner): add live demo URL if deployed
+      demo: '',
     },
     {
       id: 'flight-reservation-system',
       missionId: 'OP-06',
       title: 'Flight Reservation & Passenger Management System',
       category: 'Database / SQL',
-      classification: 'Database / SQL · MySQL 8',
+      classification: 'DATABASE / SQL · MYSQL 8',
       categories: ['Database / SQL'],
       screenshot: '/projects/flight-reservation-sql.svg',
-      screenshots: [], // TODO(owner): add ER diagram or Workbench screenshots
+      screenshots: [],
       isBrandedPreview: true,
       description:
         'A pure-SQL relational database project in MySQL 8.0 modeling airline passenger bookings, flight schedules, seat availability, payments, and cancellations.',
@@ -358,10 +359,10 @@ const profile = {
       missionId: 'OP-07',
       title: 'Airport Operations Control System',
       category: 'Python Development',
-      classification: 'Python · Operations CLI',
+      classification: 'PYTHON · OPERATIONS CLI',
       categories: ['Python Development', 'Database / SQL'],
       screenshot: '/projects/airport-operations.svg',
-      screenshots: [], // TODO(owner): add CLI output screenshots
+      screenshots: [],
       isBrandedPreview: true,
       description:
         'A modular Python terminal application for coordinating airport ground operations across flights, gates, aircraft, runways, fuel, ground staff, maintenance, and reporting.',
@@ -384,10 +385,10 @@ const profile = {
       missionId: 'OP-08',
       title: 'Notes Management System',
       category: 'Full Stack',
-      classification: 'Full Stack · Flask + SQLite',
+      classification: 'FULL STACK · FLASK + SQLITE',
       categories: ['Full Stack', 'Python Development'],
       screenshot: '/projects/notes-management.svg',
-      screenshots: [], // TODO(owner): add real application screenshots
+      screenshots: [],
       isBrandedPreview: true,
       description:
         'A full-stack Flask and SQLite application for private user notes with secure authentication, CSRF protection, search, and token-based password reset.',
@@ -416,7 +417,7 @@ const profile = {
       duration: '16 Weeks',
       description:
         'Cybersecurity internship experience focused on developing practical security knowledge and applying security concepts.',
-      bullets: [], // TODO(owner): add 2-3 specific responsibilities or tasks completed
+      bullets: [],
       certificateId: 'reshapp-cybersecurity-internship',
       skills: ['Cybersecurity', 'Security Analysis'],
     },
@@ -429,12 +430,11 @@ const profile = {
       duration: '8 Weeks',
       description:
         'Application development internship covering web and mobile application development concepts.',
-      bullets: [], // TODO(owner): add 2-3 specific responsibilities or tasks completed
+      bullets: [],
       certificateId: 'rooman-application-developer-internship',
       skills: ['Application Development', 'Web & Mobile'],
     },
     {
-      // TODO(owner): confirm whether SVC-03 and SVC-04 (EduSkills) are two separate internships or one combined program
       id: 'eduskills-ethical',
       code: 'SVC-03',
       role: 'Ethical Hacking Intern',
@@ -443,7 +443,7 @@ const profile = {
       duration: '10 Weeks',
       description:
         'Training experience in ethical hacking concepts and cybersecurity fundamentals.',
-      bullets: [], // TODO(owner): add 2-3 specific responsibilities or tasks completed
+      bullets: [],
       certificateId: 'eduskills-ethical-hacking-virtual-internship',
       skills: ['Ethical Hacking', 'Security Fundamentals'],
     },
@@ -456,7 +456,7 @@ const profile = {
       duration: '10 Weeks',
       description:
         'Virtual internship focused on cybersecurity learning and foundational security practices.',
-      bullets: [], // TODO(owner): add 2-3 specific responsibilities or tasks completed
+      bullets: [],
       certificateId: 'palo-alto-cybersecurity-internship',
       skills: ['Cybersecurity', 'Network Security'],
     },
@@ -469,8 +469,8 @@ const profile = {
       duration: '120 Hours',
       description:
         'Completed a 120-hour internship covering cybersecurity and ethical hacking fundamentals.',
-      bullets: [], // TODO(owner): add 2-3 specific responsibilities or tasks completed
-      certificateId: '', // TODO(owner): Blackbuck Engineers certificate image/PDF is missing
+      bullets: [],
+      certificateId: '',
       skills: ['Ethical Hacking', 'Cybersecurity'],
     },
   ],
@@ -502,7 +502,7 @@ const profile = {
     },
     {
       id: 'reshapp-cybersecurity-internship',
-      title: 'Cyber Security: Long-Term Internship',
+      title: 'Cyber Security — Long-Term Internship',
       issuer: 'Reshapp Software Solutions Pvt. Ltd.',
       category: 'Internships',
       date: '01 Dec 2025 – 28 Mar 2026',
@@ -536,7 +536,7 @@ const profile = {
     },
     {
       id: 'rooman-application-developer-internship',
-      title: 'Application Developer: Web & Mobile',
+      title: 'Application Developer — Web & Mobile',
       issuer: 'Rooman Technologies Pvt. Ltd.',
       category: 'Internships',
       date: '19 May – 14 Jul 2025',
@@ -544,7 +544,7 @@ const profile = {
       pdf: '/certificate-pdfs/rooman-application-developer-internship.pdf',
       credentialUrl: '',
       description:
-        'Completed internship training in Application Developer: Web & Mobile.',
+        'Completed internship training in Application Developer — Web & Mobile.',
     },
     {
       id: 'cisco-introduction-cybersecurity',
@@ -554,13 +554,23 @@ const profile = {
       date: '16 Jun 2025',
       image: '/certificates/cisco-introduction-cybersecurity.webp',
       pdf: '/certificate-pdfs/cisco-introduction-cybersecurity.pdf',
-      secondaryPdf: '/certificate-pdfs/cisco-introduction-cybersecurity-course.pdf',
       credentialUrl: '',
       description:
-        'Certificate and course completion credential for Introduction to Cybersecurity.',
+        'Certificate of completion for Introduction to Cybersecurity.',
     },
     {
-      // TODO(owner): confirm whether these EduSkills Ethical Hacking credentials belong to one internship or two
+      id: 'cisco-introduction-cybersecurity-course',
+      title: 'Introduction to Cybersecurity — Course Completion',
+      issuer: 'Cisco Networking Academy',
+      category: 'Cybersecurity',
+      date: '16 Jun 2025',
+      image: '/certificates/cisco-introduction-cybersecurity-course.webp',
+      pdf: '/certificate-pdfs/cisco-introduction-cybersecurity-course.pdf',
+      credentialUrl: '',
+      description:
+        'Additional Cisco Networking Academy course completion credential.',
+    },
+    {
       id: 'eduskills-ethical-hacking-virtual-internship',
       title: 'Ethical Hacking Virtual Internship',
       issuer: 'AICTE / EduSkills Academy',
@@ -584,7 +594,7 @@ const profile = {
     },
     {
       id: 'eduskills-ethical-hacking-120-hours',
-      title: 'Ethical Hacking: 120-Hour Internship',
+      title: 'Ethical Hacking — 120-Hour Internship',
       issuer: 'EduSkills / APSCHE',
       category: 'Internships',
       date: '26 Mar 2025',
@@ -596,7 +606,7 @@ const profile = {
     },
     {
       id: 'accenture-exploratory-data-analysis',
-      title: 'Exploratory Data Analysis (Level 2: AI Ready)',
+      title: 'Exploratory Data Analysis (Level 2 — AI Ready)',
       issuer: 'Accenture / FutureSkills Prime',
       category: 'AI, Data & Quantum',
       date: '26 Mar 2025',
@@ -604,7 +614,7 @@ const profile = {
       pdf: '/certificate-pdfs/accenture-exploratory-data-analysis.pdf',
       credentialUrl: '',
       description:
-        'Participation certificate for Exploratory Data Analysis (Level 2: AI ASCEND).',
+        'Participation certificate for Exploratory Data Analysis (Level 2 — AI ASCEND).',
     },
     {
       id: 'palo-alto-cybersecurity-internship',
@@ -655,7 +665,7 @@ const profile = {
   contact: {
     heading: 'Contact',
     description:
-      'Have a project, role, or collaboration in mind? Send a message directly.',
+      'Have a project, collaboration, or opportunity? Send a message directly.',
     subjects: [
       'Job Opportunity',
       'Full-Stack / Python Project',
@@ -666,7 +676,7 @@ const profile = {
   },
   footer: {
     tagline:
-      'Python and Full-Stack Developer building practical web applications, relational database systems, and security-aware software.',
+      'Computer Science & Engineering graduate building practical Python, full-stack, and security-focused applications.',
     copyright: 'Sudinesh Reddy Vuluvala',
   },
 };

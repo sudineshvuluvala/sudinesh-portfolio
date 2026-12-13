@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import profile from '../data/profile.js';
@@ -8,8 +8,10 @@ const HERO_CHIPS = ['Python', 'Django & Flask', 'React & MySQL'];
 
 export default function Hero() {
   const heroRef = useRef(null);
+  const photoFrameRef = useRef(null);
   const arcRingRef = useRef(null);
   const statRefs = useRef([]);
+  const [isTouchTilted, setIsTouchTilted] = useState(false);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -64,6 +66,27 @@ export default function Hero() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const handlePhotoMove = (e) => {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const frame = photoFrameRef.current;
+    if (!frame) return;
+    const rect = frame.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const py = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    frame.style.transform = `perspective(950px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg)`;
+  };
+
+  const handlePhotoLeave = () => {
+    if (photoFrameRef.current) photoFrameRef.current.style.transform = '';
+  };
+
+  const handlePhotoTouch = (e) => {
+    if (e.pointerType !== 'touch') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setIsTouchTilted((prev) => !prev);
+  };
 
   return (
     <section ref={heroRef} className="hero-section">
@@ -163,7 +186,13 @@ export default function Hero() {
               </svg>
             </div>
 
-            <div className="tactical-portrait-frame">
+            <div
+              ref={photoFrameRef}
+              className={`tactical-portrait-frame${isTouchTilted ? ' is-touch-tilted' : ''}`}
+              onPointerMove={handlePhotoMove}
+              onPointerLeave={handlePhotoLeave}
+              onPointerDown={handlePhotoTouch}
+            >
               <span className="hud-bracket tl" aria-hidden="true" />
               <span className="hud-bracket tr" aria-hidden="true" />
               <span className="hud-bracket bl" aria-hidden="true" />

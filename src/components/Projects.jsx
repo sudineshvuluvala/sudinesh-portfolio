@@ -19,6 +19,8 @@ export default function Projects({ limit }) {
   const [searchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
   const [activeCategory, setActiveCategory] = useState('All');
+  const [viewMode, setViewMode] = useState('grid');
+  const [mobileLayout, setMobileLayout] = useState('swipe');
   const [searchTerm, setSearchTerm] = useState(initialQuery);
   const [selectedProject, setSelectedProject] = useState(null);
   const [fallbackImages, setFallbackImages] = useState({});
@@ -97,6 +99,24 @@ export default function Projects({ limit }) {
     return project.screenshot || LOCAL_FALLBACK_SCREENSHOT;
   };
 
+  const handleCardPointerMove = (e) => {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const px = x / Math.max(1, rect.width) - 0.5;
+    const py = y / Math.max(1, rect.height) - 0.5;
+    card.style.setProperty('--card-x', `${x.toFixed(1)}px`);
+    card.style.setProperty('--card-y', `${y.toFixed(1)}px`);
+    card.style.transform = `perspective(950px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 5).toFixed(2)}deg)`;
+  };
+
+  const handleCardPointerLeave = (e) => {
+    e.currentTarget.style.transform = '';
+  };
+
   const handleTabKeyDown = (e, idx) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
@@ -109,7 +129,11 @@ export default function Projects({ limit }) {
   };
 
   const renderCard = (project, extraClass = '') => (
-    <article className={`tactical-panel mission-card h-100 ${extraClass}`.trim()}>
+    <article
+      className={`tactical-panel mission-card h-100 ${extraClass}`.trim()}
+      onPointerMove={handleCardPointerMove}
+      onPointerLeave={handleCardPointerLeave}
+    >
       <span className="hud-bracket tl" aria-hidden="true" />
       <span className="hud-bracket tr" aria-hidden="true" />
       <span className="hud-bracket bl" aria-hidden="true" />
@@ -219,15 +243,57 @@ export default function Projects({ limit }) {
             description={profile.copy.projectsDescription}
           />
 
-          <a
-            href={profile.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-outline-light btn-sm"
-          >
-            <Icon name="github" size={15} />
-            <span>GitHub profile</span>
-          </a>
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            <div className="view-switch-group d-lg-none" role="group" aria-label="Mobile layout">
+              <button
+                type="button"
+                aria-pressed={mobileLayout === 'swipe'}
+                className={`view-switch-btn ${mobileLayout === 'swipe' ? 'active' : ''}`}
+                onClick={() => setMobileLayout('swipe')}
+              >
+                Swipe
+              </button>
+              <button
+                type="button"
+                aria-pressed={mobileLayout === 'stack'}
+                className={`view-switch-btn ${mobileLayout === 'stack' ? 'active' : ''}`}
+                onClick={() => setMobileLayout('stack')}
+              >
+                Stack
+              </button>
+            </div>
+
+            {typeof limit !== 'number' && (
+              <div className="view-switch-group d-none d-lg-inline-flex" role="group" aria-label="Desktop layout">
+                <button
+                  type="button"
+                  aria-pressed={viewMode === 'grid'}
+                  className={`view-switch-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                  onClick={() => setViewMode('grid')}
+                >
+                  Grid
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={viewMode === 'showcase'}
+                  className={`view-switch-btn ${viewMode === 'showcase' ? 'active' : ''}`}
+                  onClick={() => setViewMode('showcase')}
+                >
+                  Showcase
+                </button>
+              </div>
+            )}
+
+            <a
+              href={profile.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline-light btn-sm"
+            >
+              <Icon name="github" size={15} />
+              <span>GitHub profile</span>
+            </a>
+          </div>
         </div>
 
         {typeof limit !== 'number' && (
@@ -300,13 +366,40 @@ export default function Projects({ limit }) {
             )}
 
             {remaining.length > 0 && (
-              <div className="row g-4">
-                {remaining.map((project) => (
-                  <div className="col-md-6" key={project.id}>
-                    {renderCard(project)}
+              <>
+                {mobileLayout === 'swipe' ? (
+                  <>
+                    <div className="d-lg-none">
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <span className="mono-label arc-text">// More projects ({remaining.length})</span>
+                        <span className="mono-label">Swipe &rarr;</span>
+                      </div>
+                      <div className="featured-snap-track">
+                        {remaining.map((project) => (
+                          <div className="featured-snap-slide" key={project.id}>
+                            {renderCard(project)}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="row g-4 d-none d-lg-flex">
+                      {remaining.map((project) => (
+                        <div className={viewMode === 'showcase' ? 'col-12' : 'col-md-6'} key={project.id}>
+                          {renderCard(project, viewMode === 'showcase' ? 'project-card-showcase' : '')}
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="row g-4">
+                    {remaining.map((project) => (
+                      <div className={viewMode === 'showcase' ? 'col-12' : 'col-md-6'} key={project.id}>
+                        {renderCard(project, viewMode === 'showcase' ? 'project-card-showcase' : '')}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                )}
+              </>
             )}
           </>
         )}
