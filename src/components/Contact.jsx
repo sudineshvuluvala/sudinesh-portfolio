@@ -20,7 +20,18 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle');
   const [statusMessage, setStatusMessage] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const lastSubmittedRef = useRef(0);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   const validateForm = (data) => {
     const nextErrors = {};
@@ -155,6 +166,14 @@ export default function Contact() {
             </div>
 
             <div className="d-flex flex-wrap gap-2 pt-2">
+              <button
+                type="button"
+                className="btn btn-outline-light btn-sm"
+                onClick={handleCopyEmail}
+              >
+                <Icon name={copiedEmail ? 'check' : 'copy'} size={15} />
+                <span>{copiedEmail ? 'Email copied' : 'Copy email'}</span>
+              </button>
               <a
                 href={profile.github}
                 target="_blank"
@@ -233,6 +252,22 @@ export default function Contact() {
               </div>
 
               <div className="col-12">
+                <span className="form-label">Quick topic</span>
+                <div className="filter-bar mb-3">
+                  {profile.contact.subjects.map((topic) => (
+                    <button
+                      key={topic}
+                      type="button"
+                      className={`filter-btn ${formData.subject === topic ? 'active' : ''}`}
+                      onClick={() => {
+                        setFormData((prev) => ({ ...prev, subject: topic }));
+                        if (errors.subject) setErrors((prev) => ({ ...prev, subject: undefined }));
+                      }}
+                    >
+                      {topic}
+                    </button>
+                  ))}
+                </div>
                 <label className="form-label" htmlFor="contact-subject">
                   Subject
                 </label>

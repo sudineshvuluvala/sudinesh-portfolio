@@ -9,6 +9,7 @@ const CERT_CATEGORIES = ['All', 'Cybersecurity', 'Internships', 'AI, Data & Quan
 export default function Certifications({ limit }) {
   const [searchParams] = useSearchParams();
   const [activeCategory, setActiveCategory] = useState('All');
+  const [viewMode, setViewMode] = useState('grid');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(null);
 
@@ -111,14 +112,55 @@ export default function Certifications({ limit }) {
     tabRefs.current[nextIdx]?.focus();
   };
 
+  const handleCardMove = (e) => {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const px = x / Math.max(1, rect.width) - 0.5;
+    const py = y / Math.max(1, rect.height) - 0.5;
+    card.style.setProperty('--card-x', `${x.toFixed(1)}px`);
+    card.style.setProperty('--card-y', `${y.toFixed(1)}px`);
+    card.style.transform = `perspective(900px) rotateX(${(-py * 4).toFixed(2)}deg) rotateY(${(px * 4).toFixed(2)}deg)`;
+  };
+
+  const handleCardLeave = (e) => {
+    e.currentTarget.style.transform = '';
+  };
+
   return (
     <section id="certifications" className="section-padding section-alt">
       <div className="container">
-        <SectionTitle
-          eyebrow={profile.copy.certEyebrow}
-          title={profile.copy.certTitle}
-          description={profile.copy.certDescription}
-        />
+        <div className="section-header-row">
+          <SectionTitle
+            eyebrow={profile.copy.certEyebrow}
+            title={profile.copy.certTitle}
+            description={profile.copy.certDescription}
+          />
+
+          {typeof limit !== 'number' && (
+            <div className="view-switch-group" role="group" aria-label="Certificate layout">
+              <button
+                type="button"
+                aria-pressed={viewMode === 'grid'}
+                className={`view-switch-btn ${viewMode === 'grid' ? 'active' : ''}`}
+                onClick={() => setViewMode('grid')}
+              >
+                Gallery
+              </button>
+              <button
+                type="button"
+                aria-pressed={viewMode === 'list'}
+                className={`view-switch-btn ${viewMode === 'list' ? 'active' : ''}`}
+                onClick={() => setViewMode('list')}
+              >
+                Compact list
+              </button>
+            </div>
+          )}
+        </div>
 
         {typeof limit !== 'number' && (
           <div className="cert-toolbar tactical-panel mb-4">
@@ -156,9 +198,43 @@ export default function Certifications({ limit }) {
           </div>
         )}
 
-        <div className="cert-grid">
-          {filteredCertificates.map((cert, index) => (
-            <article className="tactical-panel cert-card" key={cert.id}>
+        {viewMode === 'list' && typeof limit !== 'number' ? (
+          <div className="d-grid gap-3">
+            {filteredCertificates.map((cert, index) => (
+              <article className="tactical-panel p-3 d-flex flex-wrap justify-content-between align-items-center gap-3" key={cert.id}>
+                <div>
+                  <div className="mono-label arc-text">{cert.category} · {cert.date}</div>
+                  <h3 className="h5 mb-1 mt-1">{cert.title}</h3>
+                  <div className="secondary-text" style={{ fontSize: '14px' }}>{cert.issuer}</div>
+                </div>
+                <div className="d-flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-outline-light btn-sm"
+                    onClick={() => setSelectedIndex(index)}
+                  >
+                    <Icon name="eye" size={14} />
+                    <span>{profile.copy.preview}</span>
+                  </button>
+                  {cert.pdf && (
+                    <a href={cert.pdf} download className="btn btn-ghost btn-sm">
+                      <Icon name="download" size={14} />
+                      <span>PDF</span>
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="cert-grid">
+            {filteredCertificates.map((cert, index) => (
+              <article
+                className="tactical-panel cert-card mission-card"
+                key={cert.id}
+                onPointerMove={handleCardMove}
+                onPointerLeave={handleCardLeave}
+              >
               <span className="hud-bracket tl" aria-hidden="true" />
               <span className="hud-bracket br" aria-hidden="true" />
 
@@ -226,8 +302,9 @@ export default function Certifications({ limit }) {
                 </div>
               </div>
             </article>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
         {typeof limit === 'number' && profile.certifications.length > limit && (
           <div className="section-action">

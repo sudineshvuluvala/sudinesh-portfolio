@@ -1,10 +1,35 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import profile from '../data/profile.js';
 import SectionTitle from './SectionTitle.jsx';
 import TerminalCard from './TerminalCard.jsx';
 import Icon from './Icon.jsx';
 
+const FOCUS_PILLARS = [
+  {
+    id: 'fullstack',
+    label: 'Python & Full-Stack',
+    summary:
+      'Building Django and Flask web applications, REST APIs, React frontends, and normalized MySQL/SQLite schemas.',
+  },
+  {
+    id: 'ml',
+    label: 'Applied Machine Learning',
+    summary:
+      'Experimenting with Scikit-learn, Pandas, NumPy, and ensemble classifiers with evaluation dashboards.',
+  },
+  {
+    id: 'security',
+    label: 'Cybersecurity & VAPT',
+    summary:
+      'Applying foundational network security, vulnerability assessment, CSRF/HMAC protections, and security monitoring.',
+  },
+];
+
 export default function About() {
+  const [activePillar, setActivePillar] = useState(FOCUS_PILLARS[0]);
+  const [photoTilted, setPhotoTilted] = useState(false);
+
   return (
     <section id="about" className="section-padding section-alt">
       <div className="container">
@@ -20,11 +45,32 @@ export default function About() {
               {profile.aboutParagraphs.map((paragraph, idx) => (
                 <p
                   key={paragraph}
-                  className={idx === profile.aboutParagraphs.length - 1 ? 'mb-0 secondary-text' : 'secondary-text'}
+                  className={idx === profile.aboutParagraphs.length - 1 ? 'mb-3 secondary-text' : 'secondary-text'}
                 >
                   {paragraph}
                 </p>
               ))}
+
+              <div className="filter-bar mb-2" role="tablist" aria-label="Core focus areas">
+                {FOCUS_PILLARS.map((pillar) => (
+                  <button
+                    key={pillar.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activePillar.id === pillar.id}
+                    className={`filter-btn ${activePillar.id === pillar.id ? 'active' : ''}`}
+                    onClick={() => setActivePillar(pillar)}
+                  >
+                    {pillar.label}
+                  </button>
+                ))}
+              </div>
+              <div className="skill-evidence-drawer" aria-live="polite">
+                <div className="mono-label arc-text mb-1">{activePillar.label}</div>
+                <div className="secondary-text" style={{ fontSize: '14px' }}>
+                  {activePillar.summary}
+                </div>
+              </div>
             </div>
 
             <div className="tactical-panel p-4" aria-label="Education timeline">
@@ -58,7 +104,11 @@ export default function About() {
           </div>
 
           <div className="d-grid gap-4">
-            <div className="tactical-panel p-3">
+            <div
+              className={`tactical-panel p-3 tactical-portrait-frame${photoTilted ? ' is-touch-tilted' : ''}`}
+              style={{ maxWidth: '100%' }}
+              onClick={() => setPhotoTilted((p) => !p)}
+            >
               <img
                 src={profile.heroImage}
                 srcSet="/hero-640.webp 640w, /hero-960.webp 960w, /hero.webp 1200w"
