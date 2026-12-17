@@ -19,7 +19,7 @@ const FAQ_ITEMS = [
     id: 'projects',
     question: 'Are your featured projects available on GitHub?',
     answer:
-      'Yes. All six featured projects have public source repositories linked directly on the Projects page and individual Mission debrief routes, with live deployment links shown wherever available.',
+      'Yes. All four featured projects have public GitHub repository hyperlinks directly on the Projects page and individual Mission debrief routes, with live deployment links shown wherever available.',
   },
 ];
 

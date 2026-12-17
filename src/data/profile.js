@@ -32,9 +32,9 @@ const profile = {
     { code: '07', label: 'Contact', path: '/contact' },
   ],
   quickStats: [
-    { label: 'Projects', value: 6, detail: 'GitHub Repositories' },
-    { label: 'Internships', value: 5, detail: 'Completed Internships' },
-    { label: 'Certificates', value: 13, detail: 'Industry Certificates' },
+    { label: 'Projects', value: 4, detail: 'Curated Repositories' },
+    { label: 'Internships', value: 5, detail: 'Completed Roles' },
+    { label: 'Certificates', value: 13, detail: 'Verified Credentials' },
     { label: 'B.Tech CSE', value: 2026, detail: 'JNTU Anantapur' },
   ],
   copy: {
@@ -43,25 +43,25 @@ const profile = {
     previewResume: 'Preview resume',
     downloadCV: 'Full CV (PDF)',
     home: 'Home',
-    aboutEyebrow: '// S.H.I.E.L.D. Agent Dossier',
+    aboutEyebrow: '// 01. Profile',
     aboutTitle: 'About',
-    skillsEyebrow: '// Iron Legion Arsenal',
+    skillsEyebrow: '// 02. Capabilities',
     skillsTitle: 'Skills',
     skillsDescription:
-      'Programming languages, web frameworks, databases, machine learning libraries, and security tools. Click or hover any skill to see where it is used.',
-    projectsEyebrow: '// Avengers Initiative',
+      'Programming languages, web frameworks, databases, machine learning libraries, and security tools. Select any skill to inspect its documented usage.',
+    projectsEyebrow: '// 03. Selected Works',
     projectsTitle: 'Projects',
     projectsDescription:
-      'Full-stack applications, machine learning workflows, and relational database systems from my GitHub repositories.',
-    experienceEyebrow: '// S.H.I.E.L.D. Field Record',
+      'Curated full-stack applications and machine learning systems with direct GitHub repository links.',
+    experienceEyebrow: '// 04. Experience',
     experienceTitle: 'Experience',
     experienceDescription:
       'Hands-on internship experiences across cybersecurity, ethical hacking, and application development.',
-    educationEyebrow: '// Academy & Clearances',
+    educationEyebrow: '// Academic Foundation',
     educationTitle: 'Education',
     educationDescription:
       'Formal Computer Science & Engineering education and academic progression.',
-    certEyebrow: '// Credentials Vault',
+    certEyebrow: '// 05. Credentials',
     certTitle: 'Certifications',
     certDescription:
       '13 verified industry certificates and internship credentials with previews and downloadable PDFs.',
@@ -69,11 +69,11 @@ const profile = {
     viewAllCertifications: 'View all certifications',
     exploreWork: 'View projects',
     getInTouch: 'Contact me',
-    contactEyebrow: '// Open Channel',
+    contactEyebrow: '// 06. Contact',
     contactTitle: 'Contact',
     contactDescription:
       'Have a project, collaboration, or opportunity? Send a message directly.',
-    notFoundEyebrow: '// 404 — Sector unresolved',
+    notFoundEyebrow: '// 404 — Not Found',
     notFoundTitle: 'Page not found',
     notFoundDescription:
       'The requested route has moved or does not exist on this site.',
@@ -84,36 +84,36 @@ const profile = {
     preview: 'View certificate',
     verify: 'Verify credential',
     credential: 'Verify',
-    viewSource: 'View source',
+    viewSource: 'GitHub Repo',
     openEmail: 'Send message',
     sendMessage: 'Send message',
   },
   pageHeaders: {
     projects: {
-      eyebrow: '// Avengers Initiative',
+      eyebrow: '// Selected Works',
       title: 'Projects',
       subtitle:
-        'Full-stack applications, machine learning workflows, and SQL database systems from my GitHub profile.',
+        'Curated full-stack applications and machine learning systems from my GitHub profile.',
     },
     experience: {
-      eyebrow: '// S.H.I.E.L.D. Field Record',
+      eyebrow: '// Experience',
       title: 'Experience',
       subtitle:
         'Internships across cybersecurity, ethical hacking, and web/mobile application development.',
     },
     certifications: {
-      eyebrow: '// Credentials Vault',
+      eyebrow: '// Credentials',
       title: 'Certifications',
       subtitle:
         '13 verified industry certificates and internship credentials with previews and downloadable PDFs.',
     },
     education: {
-      eyebrow: '// Academy & Clearances',
+      eyebrow: '// Academic Foundation',
       title: 'Education',
       subtitle: 'Computer Science & Engineering degree and academic background.',
     },
     contact: {
-      eyebrow: '// Open Channel',
+      eyebrow: '// Contact',
       title: 'Contact',
       subtitle:
         'Send a message directly via EmailJS or connect through GitHub and LinkedIn.',
@@ -124,11 +124,11 @@ const profile = {
       code: 'SYS-01',
       title: 'Primary Stack',
       items: [
-        { name: 'Python', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system'] },
+        { name: 'Python', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce'] },
         { name: 'Java', usedIn: [], evidence: 'Academic coursework & OOP foundations' },
         { name: 'C', usedIn: [], evidence: 'Academic coursework & systems programming' },
         { name: 'JavaScript', usedIn: ['ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce'] },
-        { name: 'SQL', usedIn: ['flight-reservation-system', 'smart-placement-portal'] },
+        { name: 'SQL', usedIn: ['smart-placement-portal', 'aamd-oelac', 'ai-customer-support-helpdesk'] },
       ],
     },
     {
@@ -136,10 +136,10 @@ const profile = {
       title: 'Frontend Systems',
       items: [
         { name: 'React', usedIn: ['ai-customer-support-helpdesk'] },
-        { name: 'HTML5', usedIn: ['smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system'] },
+        { name: 'HTML5', usedIn: ['smart-placement-portal', 'smartcart-ecommerce'] },
         { name: 'CSS3', usedIn: ['smart-placement-portal', 'smartcart-ecommerce'] },
-        { name: 'Bootstrap 5', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system'] },
-        { name: 'Jinja2', usedIn: ['employee-management-system'] },
+        { name: 'Bootstrap 5', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce'] },
+        { name: 'Jinja2', usedIn: ['smart-placement-portal', 'smartcart-ecommerce'] },
         { name: 'Chart.js', usedIn: ['aamd-oelac'] },
       ],
     },
@@ -147,10 +147,10 @@ const profile = {
       code: 'SYS-03',
       title: 'Backend Systems',
       items: [
-        { name: 'Flask', usedIn: ['ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system'] },
+        { name: 'Flask', usedIn: ['ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce'] },
         { name: 'Django', usedIn: ['aamd-oelac'] },
         { name: 'REST APIs', usedIn: ['ai-customer-support-helpdesk'] },
-        { name: 'Flask-WTF', usedIn: ['employee-management-system'] },
+        { name: 'Flask-WTF', usedIn: ['smart-placement-portal'] },
         { name: 'Alembic', usedIn: ['smart-placement-portal'] },
       ],
     },
@@ -158,7 +158,7 @@ const profile = {
       code: 'SYS-04',
       title: 'Database Systems',
       items: [
-        { name: 'MySQL', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'employee-management-system', 'flight-reservation-system'] },
+        { name: 'MySQL', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal'] },
         { name: 'SQLite', usedIn: ['smartcart-ecommerce'] },
         { name: 'SQLAlchemy', usedIn: ['smart-placement-portal'] },
         { name: 'Redis', usedIn: ['smart-placement-portal'] },
@@ -300,58 +300,6 @@ const profile = {
       ],
       stack: ['Python', 'Flask', 'SQLite', 'JavaScript', 'HTML', 'CSS', 'Bootstrap'],
       github: 'https://github.com/sudineshvuluvala/SmartCartsqllite-version',
-      demo: '',
-    },
-    {
-      id: 'employee-management-system',
-      missionId: 'OP-05',
-      title: 'Employee Management System (EmployeeHub)',
-      category: 'Full Stack',
-      classification: 'FULL STACK · FLASK + MYSQL',
-      categories: ['Full Stack', 'Python Development'],
-      screenshot: '/projects/employee-management.svg',
-      screenshots: [],
-      isBrandedPreview: true,
-      description:
-        'A responsive employee management system built with Python, Flask, MySQL, and Jinja2 templates featuring Flask-WTF CSRF protection and Gmail SMTP SSL email integration.',
-      problem:
-        'Organizations need a centralized CRUD portal for employee records with protected forms and password-recovery emails.',
-      role: 'Solo developer — built Flask routes, Jinja2 views, MySQL persistence, and SMTP SSL mail integration.',
-      learned:
-        'Securing server-rendered forms with Flask-WTF CSRF tokens and configuring SSL SMTP workflows.',
-      highlights: [
-        'Structured employee records management backed by MySQL.',
-        'Flask-WTF CSRF protection across forms and Bootstrap 5 responsive UI.',
-        'Gmail SMTP (SSL) integration for contact and password reset emails.',
-      ],
-      stack: ['Python', 'Flask', 'MySQL', 'Jinja2', 'Bootstrap 5'],
-      github: 'https://github.com/sudineshvuluvala/Employee-Management-System',
-      demo: '',
-    },
-    {
-      id: 'flight-reservation-system',
-      missionId: 'OP-06',
-      title: 'Flight Reservation & Passenger Management System',
-      category: 'Database / SQL',
-      classification: 'DATABASE / SQL · MYSQL 8',
-      categories: ['Database / SQL'],
-      screenshot: '/projects/flight-reservation-sql.svg',
-      screenshots: [],
-      isBrandedPreview: true,
-      description:
-        'A pure-SQL relational database project in MySQL 8.0 modeling airline passenger bookings, flight schedules, seat availability, payments, and cancellations.',
-      problem:
-        'Concurrent seat bookings and cancellations require strict relational integrity to prevent double-booking and inconsistent payment records.',
-      role: 'Solo database designer — authored schema, triggers, stored procedures, views, and transaction scripts.',
-      learned:
-        'Enforcing business invariants at the database layer using triggers, stored procedures, and TCL transactions.',
-      highlights: [
-        'Normalized relational schema with views, functions, and SQL analytics reports.',
-        'Database triggers and stored procedures to enforce booking rules and seat availability.',
-        'Transaction handling (TCL) to prevent double-booking and keep payment records consistent.',
-      ],
-      stack: ['MySQL', 'SQL', 'MySQL Workbench'],
-      github: 'https://github.com/sudineshvuluvala/Flight-Reservation-Management-System',
       demo: '',
     },
   ],

@@ -66,7 +66,7 @@ export default function TacticalPreloader({ onComplete }) {
           <span className="preloader-arc-ring" />
           <span className="preloader-arc-core" />
         </div>
-        <div className="mono-label arc-text">// STARK-TECH DOSSIER INITIALIZING</div>
+        <div className="mono-label arc-text">// GENERATIVE DOSSIER INITIALIZING</div>
         <div className="preloader-title">SUDINESH REDDY VULUVALA</div>
         <div className="preloader-bar" aria-hidden="true">
           <span className="preloader-bar-fill" />

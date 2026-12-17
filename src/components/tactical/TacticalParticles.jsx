@@ -80,8 +80,8 @@ export default function TacticalParticles() {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           ctx.fillStyle = p.isArc
-            ? 'rgba(92, 214, 255, 0.35)'
-            : 'rgba(234, 240, 246, 0.18)';
+            ? 'rgba(214, 194, 159, 0.35)'
+            : 'rgba(244, 244, 242, 0.16)';
           ctx.fill();
         }
       }
