@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import profile from '../data/profile.js';
 import Icon from './Icon.jsx';
+
+const ThreeHeroScene = lazy(() => import('./tactical/ThreeHeroScene.jsx'));
 
 const HERO_CHIPS = ['Python', 'Django & Flask', 'React & MySQL'];
 
@@ -90,7 +92,10 @@ export default function Hero() {
 
   return (
     <section ref={heroRef} className="hero-section">
-      <div className="container">
+      <Suspense fallback={null}>
+        <ThreeHeroScene />
+      </Suspense>
+      <div className="container hero-foreground">
         <div className="hero-layout">
           <div>
             <div className="hero-anim hero-availability">

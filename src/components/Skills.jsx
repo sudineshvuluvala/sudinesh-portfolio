@@ -1,10 +1,38 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import profile from '../data/profile.js';
 import SectionTitle from './SectionTitle.jsx';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export default function Skills() {
   const [selectedSkill, setSelectedSkill] = useState(null);
+  const gridRef = useRef(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !gridRef.current) return undefined;
+
+    const ctx = gsap.context(() => {
+      gsap.from('.skill-group-card', {
+        y: 18,
+        opacity: 0,
+        duration: 0.4,
+        stagger: 0.06,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: gridRef.current,
+          start: 'top 82%',
+          once: true,
+        },
+      });
+    }, gridRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const projectMap = Object.fromEntries(profile.projects.map((p) => [p.id, p]));
 
@@ -22,7 +50,7 @@ export default function Skills() {
           description={profile.copy.skillsDescription}
         />
 
-        <div className="skills-grid">
+        <div ref={gridRef} className="skills-grid">
           {profile.skills.map((group) => (
             <article className="tactical-panel skill-group-card" key={group.code}>
               <div className="d-flex justify-content-between align-items-center gap-2">

@@ -155,7 +155,9 @@ export default function Projects({ limit }) {
           onError={() => setFallbackImages((prev) => ({ ...prev, [project.id]: true }))}
         />
         <span className="mission-img-badge">
-          {project.screenshots?.length
+          {project.demo
+            ? 'Live demo available'
+            : project.screenshots?.length
             ? 'Application screenshot'
             : project.isBrandedPreview
             ? 'Architecture preview'
@@ -497,6 +499,17 @@ export default function Projects({ limit }) {
                 <Icon name="github" size={14} />
                 <span>View source</span>
               </a>
+              {selectedProject.demo && (
+                <a
+                  href={selectedProject.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-accent btn-sm"
+                >
+                  <Icon name="external" size={14} />
+                  <span>Live demo</span>
+                </a>
+              )}
             </div>
           </div>
         </div>

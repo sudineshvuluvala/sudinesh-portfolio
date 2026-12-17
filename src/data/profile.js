@@ -32,7 +32,7 @@ const profile = {
     { code: '07', label: 'Contact', path: '/contact' },
   ],
   quickStats: [
-    { label: 'Projects', value: 8, detail: 'GitHub Repositories' },
+    { label: 'Projects', value: 6, detail: 'GitHub Repositories' },
     { label: 'Internships', value: 5, detail: 'Completed Internships' },
     { label: 'Certificates', value: 13, detail: 'Industry Certificates' },
     { label: 'B.Tech CSE', value: 2026, detail: 'JNTU Anantapur' },
@@ -124,11 +124,11 @@ const profile = {
       code: 'SYS-01',
       title: 'Primary Stack',
       items: [
-        { name: 'Python', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system', 'airport-operations-control', 'notes-management-system'] },
+        { name: 'Python', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system'] },
         { name: 'Java', usedIn: [], evidence: 'Academic coursework & OOP foundations' },
         { name: 'C', usedIn: [], evidence: 'Academic coursework & systems programming' },
         { name: 'JavaScript', usedIn: ['ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce'] },
-        { name: 'SQL', usedIn: ['flight-reservation-system', 'airport-operations-control', 'smart-placement-portal'] },
+        { name: 'SQL', usedIn: ['flight-reservation-system', 'smart-placement-portal'] },
       ],
     },
     {
@@ -138,7 +138,7 @@ const profile = {
         { name: 'React', usedIn: ['ai-customer-support-helpdesk'] },
         { name: 'HTML5', usedIn: ['smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system'] },
         { name: 'CSS3', usedIn: ['smart-placement-portal', 'smartcart-ecommerce'] },
-        { name: 'Bootstrap 5', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system', 'notes-management-system'] },
+        { name: 'Bootstrap 5', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system'] },
         { name: 'Jinja2', usedIn: ['employee-management-system'] },
         { name: 'Chart.js', usedIn: ['aamd-oelac'] },
       ],
@@ -147,7 +147,7 @@ const profile = {
       code: 'SYS-03',
       title: 'Backend Systems',
       items: [
-        { name: 'Flask', usedIn: ['ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system', 'notes-management-system'] },
+        { name: 'Flask', usedIn: ['ai-customer-support-helpdesk', 'smart-placement-portal', 'smartcart-ecommerce', 'employee-management-system'] },
         { name: 'Django', usedIn: ['aamd-oelac'] },
         { name: 'REST APIs', usedIn: ['ai-customer-support-helpdesk'] },
         { name: 'Flask-WTF', usedIn: ['employee-management-system'] },
@@ -159,7 +159,7 @@ const profile = {
       title: 'Database Systems',
       items: [
         { name: 'MySQL', usedIn: ['aamd-oelac', 'ai-customer-support-helpdesk', 'smart-placement-portal', 'employee-management-system', 'flight-reservation-system'] },
-        { name: 'SQLite', usedIn: ['smartcart-ecommerce', 'notes-management-system'] },
+        { name: 'SQLite', usedIn: ['smartcart-ecommerce'] },
         { name: 'SQLAlchemy', usedIn: ['smart-placement-portal'] },
         { name: 'Redis', usedIn: ['smart-placement-portal'] },
       ],
@@ -221,7 +221,7 @@ const profile = {
       stack: ['Python', 'Django', 'MySQL', 'Scikit-learn', 'Pandas', 'NumPy', 'Bootstrap'],
       github:
         'https://github.com/sudineshvuluvala/Automated-Android-Malware-Detection-Using-Optimal-Ensemble-Learning',
-      demo: '',
+      demo: 'https://aamd-oelac-2.vercel.app',
     },
     {
       id: 'ai-customer-support-helpdesk',
@@ -352,58 +352,6 @@ const profile = {
       ],
       stack: ['MySQL', 'SQL', 'MySQL Workbench'],
       github: 'https://github.com/sudineshvuluvala/Flight-Reservation-Management-System',
-      demo: '',
-    },
-    {
-      id: 'airport-operations-control',
-      missionId: 'OP-07',
-      title: 'Airport Operations Control System',
-      category: 'Python Development',
-      classification: 'PYTHON · OPERATIONS CLI',
-      categories: ['Python Development', 'Database / SQL'],
-      screenshot: '/projects/airport-operations.svg',
-      screenshots: [],
-      isBrandedPreview: true,
-      description:
-        'A modular Python terminal application for coordinating airport ground operations across flights, gates, aircraft, runways, fuel, ground staff, maintenance, and reporting.',
-      problem:
-        'Coordinating interconnected ground operations requires modular separation across gates, aircraft readiness, fuel, and staff schedules.',
-      role: 'Solo developer — designed the modular Python CLI architecture and operational reporting workflows.',
-      learned:
-        'Structuring multi-module Python CLI applications with clean state transitions and summary reporting.',
-      highlights: [
-        'Models end-to-end operational coordination from flight scheduling to departure.',
-        'Dedicated modules for gate assignment, aircraft readiness, fuel checks, and delays.',
-        'Generates operational analytics and status reports.',
-      ],
-      stack: ['Python', 'SQL', 'CLI Architecture'],
-      github: 'https://github.com/sudineshvuluvala/Airport-Operations-Control-System',
-      demo: '',
-    },
-    {
-      id: 'notes-management-system',
-      missionId: 'OP-08',
-      title: 'Notes Management System',
-      category: 'Full Stack',
-      classification: 'FULL STACK · FLASK + SQLITE',
-      categories: ['Full Stack', 'Python Development'],
-      screenshot: '/projects/notes-management.svg',
-      screenshots: [],
-      isBrandedPreview: true,
-      description:
-        'A full-stack Flask and SQLite application for private user notes with secure authentication, CSRF protection, search, and token-based password reset.',
-      problem:
-        'Users need private, searchable note storage with safe password hashing and expiring reset tokens.',
-      role: 'Solo developer — implemented authentication, parameterized SQLite CRUD, search, and reset token flows.',
-      learned:
-        'Using parameterized SQL queries, Werkzeug password hashing, and time-limited password reset tokens.',
-      highlights: [
-        'User registration and login with Werkzeug password hashing and session management.',
-        'Private per-user CRUD and search using parameterized SQL queries.',
-        'Expiring password-reset tokens and support form with optional SMTP delivery.',
-      ],
-      stack: ['Python', 'Flask', 'SQLite', 'Bootstrap 5'],
-      github: 'https://github.com/sudineshvuluvala/NotesManagementSystemSQLlite',
       demo: '',
     },
   ],
