@@ -1450,7 +1450,9 @@ h1, h2, h3, h4, .display-heading {
   border: 1px solid var(--border-primary);
   border-radius: var(--radius-sm);
   background-color: var(--bg-primary);
-  min-width: 240px;
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cert-search-input {
