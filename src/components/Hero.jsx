@@ -1,15 +1,16 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import profile from '../data/profile.js';
 import Icon from './Icon.jsx';
 
-const ThreeHeroScene = lazy(() => import('./tactical/ThreeHeroScene.jsx'));
 const HERO_CHIPS = ['Python', 'Django & Flask', 'React & MySQL'];
 
 export default function Hero() {
   const heroRef = useRef(null);
+  const photoFrameRef = useRef(null);
   const statRefs = useRef([]);
+  const [isTouchTilted, setIsTouchTilted] = useState(false);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,18 +44,29 @@ export default function Hero() {
     return () => ctx.revert();
   }, []);
 
+  const handlePhotoMove = (e) => {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const frame = photoFrameRef.current;
+    if (!frame) return;
+    const rect = frame.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const py = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    frame.style.transform = `perspective(950px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg)`;
+  };
+
+  const handlePhotoLeave = () => {
+    if (photoFrameRef.current) photoFrameRef.current.style.transform = '';
+  };
+
+  const handlePhotoTouch = (e) => {
+    if (e.pointerType !== 'touch') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setIsTouchTilted((prev) => !prev);
+  };
+
   return (
-    <section ref={heroRef} className="hero-section hero-editorial-stage">
-      {/* Enormous Oversized Didone Serif Backdrop overlapping with 3D Point-Cloud Portrait */}
-      <div className="hero-monumental-type" aria-hidden="true">
-        <span>SUDINESH</span>
-        <span>VULUVALA</span>
-      </div>
-
-      <Suspense fallback={null}>
-        <ThreeHeroScene imageSrc={profile.profileImage} />
-      </Suspense>
-
+    <section ref={heroRef} className="hero-section">
       <div className="container hero-foreground">
         <div className="hero-layout">
           <div>
@@ -115,7 +127,13 @@ export default function Hero() {
           </div>
 
           <div className="hero-photo-col">
-            <div className="tactical-portrait-frame luxury-portrait-frame">
+            <div
+              ref={photoFrameRef}
+              className={`tactical-panel tactical-portrait-frame luxury-portrait-frame${isTouchTilted ? ' is-touch-tilted' : ''}`}
+              onPointerMove={handlePhotoMove}
+              onPointerLeave={handlePhotoLeave}
+              onPointerDown={handlePhotoTouch}
+            >
               <div className="portrait-img-box">
                 <img
                   src={profile.profileImage}
