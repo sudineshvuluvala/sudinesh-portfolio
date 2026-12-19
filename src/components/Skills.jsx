@@ -1,39 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import profile from '../data/profile.js';
 import SectionTitle from './SectionTitle.jsx';
 
-gsap.registerPlugin(ScrollTrigger);
-
 export default function Skills() {
   const [selectedSkill, setSelectedSkill] = useState(null);
-  const gridRef = useRef(null);
-
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !gridRef.current) return undefined;
-
-    const ctx = gsap.context(() => {
-      gsap.from('.skill-group-card', {
-        y: 18,
-        opacity: 0,
-        duration: 0.4,
-        stagger: 0.06,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: gridRef.current,
-          start: 'top 82%',
-          once: true,
-        },
-      });
-    }, gridRef);
-
-    return () => ctx.revert();
-  }, []);
-
   const projectMap = Object.fromEntries(profile.projects.map((p) => [p.id, p]));
 
   const selectSkill = (groupCode, item) => {
@@ -42,7 +13,7 @@ export default function Skills() {
   };
 
   return (
-    <section id="skills" className="section-padding">
+    <section id="skills" className="band-paper section-padding">
       <div className="container">
         <SectionTitle
           eyebrow={profile.copy.skillsEyebrow}
@@ -50,15 +21,15 @@ export default function Skills() {
           description={profile.copy.skillsDescription}
         />
 
-        <div ref={gridRef} className="skills-grid">
+        <div className="skills-index-grid">
           {profile.skills.map((group) => (
-            <article className="tactical-panel skill-group-card" key={group.code}>
-              <div className="d-flex justify-content-between align-items-center gap-2">
+            <article className="editorial-card skill-category-card" key={group.code}>
+              <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
                 <h3 className="h4 mb-0">{group.title}</h3>
-                <span className="mono-label gold-text">{group.code}</span>
+                <span className="mono-label accent-cobalt">{group.code}</span>
               </div>
 
-              <div className="skill-chip-list">
+              <div className="d-flex flex-wrap gap-2">
                 {group.items.map((item) => {
                   const key = `${group.code}:${item.name}`;
                   const isActive = selectedSkill?.key === key;
@@ -66,7 +37,7 @@ export default function Skills() {
                     <button
                       key={item.name}
                       type="button"
-                      className={`skill-evidence-btn ${isActive ? 'is-active' : ''}`}
+                      className={`skill-chip-btn ${isActive ? 'is-active' : ''}`}
                       aria-expanded={isActive}
                       onMouseEnter={() => selectSkill(group.code, item)}
                       onFocus={() => selectSkill(group.code, item)}
@@ -79,9 +50,9 @@ export default function Skills() {
               </div>
 
               {selectedSkill?.groupCode === group.code && (
-                <div className="skill-evidence-drawer" aria-live="polite">
-                  <div className="mono-label arc-text mb-1">
-                    {selectedSkill.name} — {group.isFamiliar ? 'Familiarity' : 'Used in'}
+                <div className="skill-evidence-box" aria-live="polite">
+                  <div className="mono-label accent-cobalt mb-1">
+                    {selectedSkill.name} — Verified Usage
                   </div>
                   {selectedSkill.usedIn?.length > 0 ? (
                     <div className="d-flex flex-wrap gap-2 mt-2">
@@ -92,9 +63,9 @@ export default function Skills() {
                           <Link
                             key={pid}
                             to={`/projects/${proj.id}`}
-                            className="btn btn-outline-light btn-sm"
+                            className="btn btn-outline-surface btn-sm"
                           >
-                            {proj.missionId}: {proj.title}
+                            {proj.title}
                           </Link>
                         );
                       })}

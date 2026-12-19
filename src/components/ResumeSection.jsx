@@ -51,20 +51,15 @@ export default function ResumeSection() {
   }, [previewOpen]);
 
   return (
-    <section id="resume" className="section-padding">
+    <section id="resume" className="band-paper section-padding">
       <div className="container">
-        <div className="tactical-panel p-4 p-md-5">
-          <span className="hud-bracket tl" aria-hidden="true" />
-          <span className="hud-bracket tr" aria-hidden="true" />
-          <span className="hud-bracket bl" aria-hidden="true" />
-          <span className="hud-bracket br" aria-hidden="true" />
-
+        <div className="editorial-card p-4 p-md-5" style={{ borderColor: 'var(--ink)' }}>
           <div className="row align-items-center g-4">
             <div className="col-lg-7">
-              <span className="mono-label gold-text">// Resume &amp; credentials</span>
-              <h2 className="h2 mt-2 mb-2">Resume</h2>
+              <span className="mono-label accent-cobalt">DOCUMENTATION / RESUME</span>
+              <h2 className="h2 mt-2 mb-2">Resume &amp; Curriculum Vitae</h2>
               <p className="secondary-text mb-0">
-                Download my one-page resume covering Python and full-stack projects,
+                Download my one-page resume covering Python &amp; full-stack projects,
                 internships, education, and verified certifications.
               </p>
             </div>
@@ -73,7 +68,7 @@ export default function ResumeSection() {
               <a
                 href={profile.resume}
                 download="Sudinesh_Reddy_Vuluvala_Resume.pdf"
-                className="btn btn-accent"
+                className="btn btn-primary-cobalt"
               >
                 <Icon name="download" size={16} />
                 <span>{profile.copy.downloadResume}</span>
@@ -81,7 +76,7 @@ export default function ResumeSection() {
 
               <button
                 type="button"
-                className="btn btn-outline-light"
+                className="btn btn-ink"
                 onClick={() => setPreviewOpen(true)}
               >
                 <Icon name="eye" size={16} />
@@ -91,7 +86,7 @@ export default function ResumeSection() {
               <a
                 href={profile.cv}
                 download="Sudinesh_Reddy_Vuluvala_CV.pdf"
-                className="btn btn-ghost"
+                className="btn btn-outline-surface"
               >
                 <Icon name="filePdf" size={16} />
                 <span>{profile.copy.downloadCV}</span>
@@ -118,7 +113,7 @@ export default function ResumeSection() {
           >
             <div className="modal-panel-header">
               <div>
-                <span className="mono-label arc-text">// Document preview</span>
+                <span className="mono-label accent-cobalt">DOCUMENT PREVIEW</span>
                 <h2 id="resume-modal-title" className="h5 mb-0 mt-1">
                   Sudinesh Reddy Vuluvala — Resume
                 </h2>
@@ -146,7 +141,7 @@ export default function ResumeSection() {
               <a
                 href={profile.resume}
                 download="Sudinesh_Reddy_Vuluvala_Resume.pdf"
-                className="btn btn-accent btn-sm"
+                className="btn btn-primary-cobalt btn-sm"
               >
                 <Icon name="download" size={14} />
                 <span>Download Resume PDF</span>
@@ -154,7 +149,7 @@ export default function ResumeSection() {
               <a
                 href={profile.cv}
                 download="Sudinesh_Reddy_Vuluvala_CV.pdf"
-                className="btn btn-outline-light btn-sm"
+                className="btn btn-outline-surface btn-sm"
               >
                 <Icon name="filePdf" size={14} />
                 <span>Download Full CV</span>

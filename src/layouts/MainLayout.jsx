@@ -1,35 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import Footer from '../components/Footer.jsx';
 import CommandPalette from '../components/CommandPalette.jsx';
-import TacticalBackground from '../components/tactical/TacticalBackground.jsx';
-import TacticalCursor from '../components/tactical/TacticalCursor.jsx';
-import TacticalParticles from '../components/tactical/TacticalParticles.jsx';
-import TacticalPreloader from '../components/tactical/TacticalPreloader.jsx';
-
-const THEME_KEY = 'sudinesh_portfolio_theme';
 
 export default function MainLayout() {
   const { pathname, hash } = useLocation();
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [theme, setTheme] = useState(() => {
-    try {
-      const saved = window.localStorage.getItem(THEME_KEY);
-      return saved === 'editorial' ? 'editorial' : 'marvel';
-    } catch {
-      return 'marvel';
-    }
-  });
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      window.localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      // ignore storage failures
-    }
-  }, [theme]);
+  const progressRef = useRef(null);
 
   useEffect(() => {
     if (hash) {
@@ -43,6 +21,19 @@ export default function MainLayout() {
   }, [pathname, hash]);
 
   useEffect(() => {
+    const onScroll = () => {
+      if (!progressRef.current) return;
+      const docHeight =
+        document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+      progressRef.current.style.width = `${pct.toFixed(1)}%`;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
+
+  useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -53,26 +44,17 @@ export default function MainLayout() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'editorial' ? 'marvel' : 'editorial'));
-  };
-
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
 
-      <TacticalPreloader />
-      <TacticalBackground />
-      <TacticalParticles />
-      <TacticalCursor />
+      <div className="reading-progress-track" aria-hidden="true">
+        <div ref={progressRef} className="reading-progress-fill" />
+      </div>
 
-      <Navbar
-        onOpenPalette={() => setPaletteOpen(true)}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
+      <Navbar onOpenPalette={() => setPaletteOpen(true)} />
 
       <main id="main" className="main-content" tabIndex={-1}>
         <Outlet />
@@ -80,12 +62,7 @@ export default function MainLayout() {
 
       <Footer />
 
-      <CommandPalette
-        isOpen={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
+      <CommandPalette isOpen={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }

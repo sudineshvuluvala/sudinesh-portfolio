@@ -59,9 +59,7 @@ export default function Contact() {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: undefined }));
-    }
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
     if (status === 'success' || status === 'error') {
       setStatus('idle');
       setStatusMessage('');
@@ -108,16 +106,14 @@ export default function Contact() {
       lastSubmittedRef.current = Date.now();
       setFormData(INITIAL_FORM);
       setStatus('success');
-      setStatusMessage(
-        'Message sent. Thank you for reaching out — I will reply as soon as possible.'
-      );
+      setStatusMessage('Message sent. Thank you for reaching out — I will reply soon.');
     } catch (err) {
       if (import.meta.env.DEV) {
         console.error('[EmailJS]', err?.message || 'Submission failed');
       }
       setStatus('error');
       setStatusMessage(
-        'Could not send automatically right now. Please try again or use the direct email link below.'
+        'Could not send automatically right now. Please try again or use the direct email link.'
       );
     }
   };
@@ -129,7 +125,7 @@ export default function Contact() {
   )}`;
 
   return (
-    <section id="contact" className="section-padding">
+    <section id="contact" className="band-cobalt section-padding">
       <div className="container">
         <SectionTitle
           eyebrow={profile.copy.contactEyebrow}
@@ -138,13 +134,15 @@ export default function Contact() {
         />
 
         <div className="contact-grid">
-          <div className="tactical-panel p-4 d-grid gap-3 align-content-start">
-            <span className="mono-label arc-text">// Direct details</span>
+          <div className="contact-panel-white d-grid gap-3 align-content-start">
+            <span className="mono-label" style={{ color: 'var(--cobalt)' }}>
+              DIRECT CHANNELS
+            </span>
 
             <a href={`mailto:${profile.email}`} className="contact-detail-row">
               <Icon name="mail" size={18} />
               <div>
-                <div className="mono-label">Email</div>
+                <div className="mono-label" style={{ color: 'var(--muted-light)' }}>Email</div>
                 <div>{profile.email}</div>
               </div>
             </a>
@@ -152,7 +150,7 @@ export default function Contact() {
             <a href="tel:+917661020602" className="contact-detail-row">
               <Icon name="phone" size={18} />
               <div>
-                <div className="mono-label">Phone</div>
+                <div className="mono-label" style={{ color: 'var(--muted-light)' }}>Phone</div>
                 <div>{profile.phone}</div>
               </div>
             </a>
@@ -160,25 +158,22 @@ export default function Contact() {
             <div className="contact-detail-row">
               <Icon name="pin" size={18} />
               <div>
-                <div className="mono-label">Location</div>
+                <div className="mono-label" style={{ color: 'var(--muted-light)' }}>Location</div>
                 <div>{profile.location}</div>
               </div>
             </div>
 
             <div className="d-flex flex-wrap gap-2 pt-2">
-              <button
-                type="button"
-                className="btn btn-outline-light btn-sm"
-                onClick={handleCopyEmail}
-              >
+              <button type="button" className="btn btn-ink btn-sm" onClick={handleCopyEmail}>
                 <Icon name={copiedEmail ? 'check' : 'copy'} size={15} />
-                <span>{copiedEmail ? 'Email copied' : 'Copy email'}</span>
+                <span>{copiedEmail ? 'Email Copied' : 'Copy Email'}</span>
               </button>
               <a
                 href={profile.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-outline-light btn-sm"
+                className="btn btn-outline-surface btn-sm"
+                style={{ color: 'var(--ink)', borderColor: 'var(--ink)' }}
               >
                 <Icon name="github" size={15} />
                 <span>GitHub</span>
@@ -187,7 +182,8 @@ export default function Contact() {
                 href={profile.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-outline-light btn-sm"
+                className="btn btn-outline-surface btn-sm"
+                style={{ color: 'var(--ink)', borderColor: 'var(--ink)' }}
               >
                 <Icon name="linkedin" size={15} />
                 <span>LinkedIn</span>
@@ -196,12 +192,21 @@ export default function Contact() {
           </div>
 
           <form
-            className="tactical-panel p-4"
+            className="contact-panel-white"
             onSubmit={handleSubmit}
             noValidate
             aria-label="Contact form"
           >
-            <div style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }} aria-hidden="true">
+            <div
+              style={{
+                position: 'absolute',
+                left: '-9999px',
+                width: '1px',
+                height: '1px',
+                overflow: 'hidden',
+              }}
+              aria-hidden="true"
+            >
               <label htmlFor="contact-website">Website</label>
               <input
                 id="contact-website"
@@ -253,7 +258,7 @@ export default function Contact() {
 
               <div className="col-12">
                 <span className="form-label">Quick topic</span>
-                <div className="filter-bar mb-3">
+                <div className="filter-bar mb-2" style={{ '--surface-border': 'var(--border-light)', '--surface-text': 'var(--ink)' }}>
                   {profile.contact.subjects.map((topic) => (
                     <button
                       key={topic}
@@ -268,6 +273,7 @@ export default function Contact() {
                     </button>
                   ))}
                 </div>
+
                 <label className="form-label" htmlFor="contact-subject">
                   Subject
                 </label>
@@ -292,7 +298,7 @@ export default function Contact() {
                 <textarea
                   id="contact-message"
                   name="message"
-                  rows={5}
+                  rows={4}
                   maxLength={3000}
                   className={`form-control ${errors.message ? 'is-invalid-tactical' : ''}`}
                   value={formData.message}
@@ -304,30 +310,30 @@ export default function Contact() {
               </div>
 
               <div className="col-12 d-flex flex-wrap align-items-center gap-2">
-                <button type="submit" className="btn btn-accent" disabled={status === 'sending'}>
+                <button type="submit" className="btn btn-primary-cobalt" disabled={status === 'sending'}>
                   <Icon name="send" size={16} />
-                  <span>{status === 'sending' ? 'Sending...' : 'Send message'}</span>
+                  <span>{status === 'sending' ? 'Sending...' : 'Send Message'}</span>
                 </button>
 
                 {status === 'error' && (
-                  <a href={mailtoHref} className="btn btn-outline-light">
+                  <a href={mailtoHref} className="btn btn-ink">
                     <Icon name="mail" size={16} />
-                    <span>Open email app</span>
+                    <span>Open Email App</span>
                   </a>
                 )}
               </div>
 
               <div className="col-12" aria-live="polite">
                 {status === 'success' && (
-                  <div className="comms-status-box is-success" role="status">
+                  <div className="comms-status-box" role="status">
                     <strong className="d-block mb-1">Message delivered</strong>
-                    <span className="secondary-text">{statusMessage}</span>
+                    <span>{statusMessage}</span>
                   </div>
                 )}
                 {status === 'error' && statusMessage && (
-                  <div className="comms-status-box is-error" role="alert">
+                  <div className="comms-status-box" role="alert" style={{ borderColor: '#B91C1C' }}>
                     <strong className="d-block mb-1">Could not send message</strong>
-                    <span className="secondary-text">{statusMessage}</span>
+                    <span>{statusMessage}</span>
                   </div>
                 )}
               </div>

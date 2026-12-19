@@ -10,16 +10,16 @@
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",
-    "@fontsource/bodoni-moda": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/rajdhani": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
     "bootstrap": "^5.3.8",
     "gsap": "^3.15.1",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "react-router-dom": "^7.8.2",
-    "three": "^0.187.0"
+    "react-router-dom": "^7.8.2"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.0.2",

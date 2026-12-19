@@ -3,9 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import profile from '../data/profile.js';
 import Icon from './Icon.jsx';
 
-export default function Navbar({ onOpenPalette, theme, onToggleTheme }) {
+export default function Navbar({ onOpenPalette }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const location = useLocation();
   const navigate = useNavigate();
@@ -14,14 +13,6 @@ export default function Navbar({ onOpenPalette, theme, onToggleTheme }) {
     setMenuOpen(false);
   }, [location.pathname, location.hash]);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Track Home vs #about vs #skills using IntersectionObserver
   useEffect(() => {
     if (location.pathname !== '/') {
       setActiveSection('');
@@ -85,9 +76,7 @@ export default function Navbar({ onOpenPalette, theme, onToggleTheme }) {
   };
 
   const isNavActive = (path) => {
-    if (path === '/') {
-      return location.pathname === '/' && activeSection === 'home';
-    }
+    if (path === '/') return location.pathname === '/' && activeSection === 'home';
     if (path.startsWith('/#')) {
       const id = path.slice(2);
       return location.pathname === '/' && activeSection === id;
@@ -96,26 +85,17 @@ export default function Navbar({ onOpenPalette, theme, onToggleTheme }) {
   };
 
   return (
-    <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
+    <header className="site-header">
       <div className="container">
         <nav className="navbar-inner" aria-label="Main navigation">
           <Link
-            className="navbar-brand-hud"
+            className="navbar-brand-stark"
             to="/"
             onClick={(e) => handleNavClick(e, '/')}
-            title={profile.name}
+            aria-label={`${profile.brand} — ${profile.name} Home`}
           >
-            <img
-              src={profile.avatarImage}
-              alt={`${profile.name} avatar`}
-              width="36"
-              height="36"
-              className="navbar-avatar"
-            />
-            <span className="brand-text-wrap">
-              <span className="brand-name">{profile.shortName}</span>
-              <span className="brand-sub mono-label">Python &amp; Full-Stack</span>
-            </span>
+            <span className="monogram-badge">{profile.monogram}</span>
+            <span className="brand-wordmark">{profile.brand}</span>
           </Link>
 
           <ul className="nav-links-desktop">
@@ -126,7 +106,7 @@ export default function Navbar({ onOpenPalette, theme, onToggleTheme }) {
                   <Link
                     to={item.path}
                     onClick={(e) => handleNavClick(e, item.path)}
-                    className={`nav-hud-link ${active ? 'active' : ''}`}
+                    className={`nav-editorial-link ${active ? 'active' : ''}`}
                     aria-current={active ? 'page' : undefined}
                   >
                     {item.label}
@@ -144,19 +124,17 @@ export default function Navbar({ onOpenPalette, theme, onToggleTheme }) {
               aria-label="Open quick jump command palette"
             >
               <Icon name="command" size={14} />
-              <span className="d-none d-sm-inline">Quick jump</span>
-              <kbd className="command-kbd d-none d-xl-inline">Ctrl+K</kbd>
+              <span className="d-none d-sm-inline">Jump</span>
             </button>
 
-            <button
-              type="button"
-              className="nav-utility-btn"
-              onClick={onToggleTheme}
-              aria-label={`Switch to ${theme === 'editorial' ? 'Dark Marvel' : 'Editorial Light'} theme`}
-              title={`Theme: ${theme === 'editorial' ? 'Editorial' : 'Stark Dark'}`}
+            <a
+              href={profile.resume}
+              download="Sudinesh_Reddy_Vuluvala_Resume.pdf"
+              className="btn btn-primary-cobalt btn-sm d-none d-md-inline-flex"
             >
-              <Icon name={theme === 'editorial' ? 'moon' : 'sun'} size={15} />
-            </button>
+              <Icon name="download" size={14} />
+              <span>Resume</span>
+            </a>
 
             <button
               type="button"
@@ -184,23 +162,21 @@ export default function Navbar({ onOpenPalette, theme, onToggleTheme }) {
                       className={`mobile-nav-link ${active ? 'active' : ''}`}
                       aria-current={active ? 'page' : undefined}
                     >
-                      <span className="mono-label accent-text">[{item.code}]</span>
+                      <span className="mono-label">{item.code}</span>
                       <span>{item.label}</span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
-            <div className="mobile-drawer-footer">
-              <a
-                href={profile.resume}
-                download="Sudinesh_Reddy_Vuluvala_Resume.pdf"
-                className="btn btn-accent w-100"
-              >
-                <Icon name="download" size={16} />
-                <span>{profile.copy.downloadResume}</span>
-              </a>
-            </div>
+            <a
+              href={profile.resume}
+              download="Sudinesh_Reddy_Vuluvala_Resume.pdf"
+              className="btn btn-primary-cobalt w-100"
+            >
+              <Icon name="download" size={16} />
+              <span>{profile.copy.downloadResume}</span>
+            </a>
           </div>
         )}
       </div>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import profile from '../data/profile.js';
 import Icon from './Icon.jsx';
 
-export default function CommandPalette({ isOpen, onClose, theme, onToggleTheme }) {
+export default function CommandPalette({ isOpen, onClose }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -35,9 +35,9 @@ export default function CommandPalette({ isOpen, onClose, theme, onToggleTheme }
 
     const projectActions = profile.projects.map((p) => ({
       id: `proj-${p.id}`,
-      group: 'Projects',
+      group: 'Case Studies',
       label: p.title,
-      meta: `${p.missionId} · ${p.category}`,
+      meta: p.missionId,
       run: () => {
         navigate(`/projects/${p.id}`);
         onClose();
@@ -91,16 +91,6 @@ export default function CommandPalette({ isOpen, onClose, theme, onToggleTheme }
           onClose();
         },
       },
-      {
-        id: 'act-theme',
-        group: 'Appearance',
-        label: `Switch to ${theme === 'editorial' ? 'Dark Marvel' : 'Editorial Light'} theme`,
-        meta: 'Theme toggle',
-        run: () => {
-          onToggleTheme();
-          onClose();
-        },
-      },
     ];
 
     const all = [...navActions, ...quickActions, ...projectActions];
@@ -112,7 +102,7 @@ export default function CommandPalette({ isOpen, onClose, theme, onToggleTheme }
         item.group.toLowerCase().includes(q) ||
         item.meta.toLowerCase().includes(q)
     );
-  }, [query, copied, theme, navigate, onClose, onToggleTheme]);
+  }, [query, copied, navigate, onClose]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -194,7 +184,7 @@ export default function CommandPalette({ isOpen, onClose, theme, onToggleTheme }
           <div className="d-flex align-items-center gap-2">
             <Icon name="command" size={16} />
             <h2 id="command-palette-title" className="h6 mb-0">
-              Quick jump
+              Quick Jump
             </h2>
           </div>
           <button
@@ -213,7 +203,7 @@ export default function CommandPalette({ isOpen, onClose, theme, onToggleTheme }
             ref={inputRef}
             type="search"
             className="command-search-input"
-            placeholder="Jump to section, project, or action..."
+            placeholder="Jump to section, case study, or action..."
             aria-label="Search commands"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -224,7 +214,7 @@ export default function CommandPalette({ isOpen, onClose, theme, onToggleTheme }
               }
             }}
           />
-          <kbd className="command-kbd">ESC</kbd>
+          <span className="mono-label">ESC</span>
         </div>
 
         <div className="command-results" role="listbox" aria-label="Available commands">
@@ -241,11 +231,11 @@ export default function CommandPalette({ isOpen, onClose, theme, onToggleTheme }
                 onMouseEnter={() => setActiveIndex(idx)}
                 onClick={item.run}
               >
-                <div className="command-result-main">
+                <div className="d-flex align-items-center gap-2">
                   <span className="mono-label">{item.group}</span>
-                  <span className="command-result-label">{item.label}</span>
+                  <span>{item.label}</span>
                 </div>
-                <span className="mono-label command-result-meta">{item.meta}</span>
+                <span className="mono-label">{item.meta}</span>
               </button>
             ))
           )}

@@ -8,49 +8,29 @@ export default function Footer() {
   };
 
   return (
-    <footer className="site-footer">
+    <footer className="band-ink site-footer">
       <div className="container">
-        <div className="tactical-panel mission-complete-panel">
-          <span className="hud-bracket tl" aria-hidden="true" />
-          <span className="hud-bracket tr" aria-hidden="true" />
-          <span className="hud-bracket bl" aria-hidden="true" />
-          <span className="hud-bracket br" aria-hidden="true" />
-
-          <div className="row align-items-center g-4">
-            <div className="col-lg-7">
-              <span className="mono-label gold-text">// End of dossier</span>
-              <h2 className="h3 mt-2 mb-1">Interested in working together?</h2>
-              <p className="secondary-text mb-0">{profile.footer.tagline}</p>
-            </div>
-            <div className="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
-              <Link to="/contact" className="btn btn-accent">
-                <span>Contact me</span>
-                <Icon name="arrowRight" size={16} />
-              </Link>
-              <a
-                href={profile.resume}
-                download="Sudinesh_Reddy_Vuluvala_Resume.pdf"
-                className="btn btn-outline-light"
-              >
-                <Icon name="download" size={16} />
-                <span>Resume</span>
-              </a>
-            </div>
-          </div>
-        </div>
-
         <div className="footer-grid">
           <div>
-            <Link className="brand-name" to="/" style={{ color: 'var(--text-primary)' }}>
-              {profile.shortName}
-            </Link>
-            <p className="secondary-text mt-2 mb-0" style={{ fontSize: '14px' }}>
-              {profile.headline} · {profile.location}
+            <div className="d-flex align-items-center gap-2 mb-2">
+              <span
+                className="monogram-badge"
+                style={{ backgroundColor: 'var(--cobalt)', color: 'var(--soft-white)' }}
+              >
+                {profile.monogram}
+              </span>
+              <span className="brand-wordmark">{profile.brand}</span>
+            </div>
+            <p className="secondary-text mb-1" style={{ fontSize: '15px' }}>
+              {profile.name} · {profile.headline}
+            </p>
+            <p className="secondary-text mb-0" style={{ fontSize: '14px', maxWidth: '420px' }}>
+              {profile.footer.tagline}
             </p>
           </div>
 
           <div>
-            <span className="mono-label gold-text">Navigation</span>
+            <span className="mono-label">Navigation</span>
             <ul className="footer-nav-list">
               <li><Link to="/">Home</Link></li>
               <li><Link to="/projects">Projects</Link></li>
@@ -62,7 +42,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <span className="mono-label gold-text">Links</span>
+            <span className="mono-label">Connect</span>
             <ul className="footer-nav-list">
               <li>
                 <a href={profile.github} target="_blank" rel="noopener noreferrer">
@@ -77,15 +57,20 @@ export default function Footer() {
               <li>
                 <a href={`mailto:${profile.email}`}>{profile.email}</a>
               </li>
+              <li>
+                <a href={profile.resume} download="Sudinesh_Reddy_Vuluvala_Resume.pdf">
+                  Download Resume (PDF)
+                </a>
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="footer-bottom">
           <span className="mono-label">
-            &copy; {new Date().getFullYear()} {profile.footer.copyright}
+            &copy; {new Date().getFullYear()} {profile.footer.copyright} · {profile.brand}
           </span>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={scrollToTop}>
+          <button type="button" className="btn btn-outline-surface btn-sm" onClick={scrollToTop}>
             <Icon name="arrowUp" size={14} />
             <span>Back to top</span>
           </button>
