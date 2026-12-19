@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import Footer from '../components/Footer.jsx';
 import CommandPalette from '../components/CommandPalette.jsx';
+import MouseSpotlight from '../components/MouseSpotlight.jsx';
 
 export default function MainLayout() {
   const { pathname, hash } = useLocation();
@@ -46,6 +47,7 @@ export default function MainLayout() {
 
   return (
     <div className="app-shell">
+      <MouseSpotlight />
       <a className="skip-link" href="#main">
         Skip to content
       </a>

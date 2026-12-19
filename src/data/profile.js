@@ -1,6 +1,6 @@
 const profile = {
-  brand: 'STARK—TECH',
-  monogram: 'S / R',
+  brand: 'SUDINESH REDDY',
+  monogram: 'SR',
   name: 'Sudinesh Reddy Vuluvala',
   shortName: 'Sudinesh Reddy',
   headline: 'Python & Full-Stack Developer',
@@ -39,7 +39,7 @@ const profile = {
     { label: 'Graduation', value: 2026, detail: 'B.Tech CSE · JNTUA' },
   ],
   copy: {
-    brandName: 'STARK—TECH',
+    brandName: 'SUDINESH REDDY',
     downloadResume: 'Download Resume',
     previewResume: 'Preview Resume',
     downloadCV: 'Full CV (PDF)',

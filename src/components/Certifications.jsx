@@ -111,6 +111,15 @@ export default function Certifications({ limit }) {
     tabRefs.current[nextIdx]?.focus();
   };
 
+  const handleCardMove = (e) => {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--card-x', `${(e.clientX - rect.left).toFixed(1)}px`);
+    card.style.setProperty('--card-y', `${(e.clientY - rect.top).toFixed(1)}px`);
+  };
+
   return (
     <section id="certifications" className="band-white section-padding">
       <div className="container">
@@ -158,7 +167,11 @@ export default function Certifications({ limit }) {
 
         <div className="cert-grid">
           {filteredCertificates.map((cert, index) => (
-            <article className="editorial-card editorial-card-interactive cert-card" key={cert.id}>
+            <article
+              className="editorial-card editorial-card-interactive interactive-surface cert-card"
+              key={cert.id}
+              onPointerMove={handleCardMove}
+            >
               <button
                 type="button"
                 className="cert-thumb-btn"

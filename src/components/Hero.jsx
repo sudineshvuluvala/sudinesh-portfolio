@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import profile from '../data/profile.js';
@@ -6,6 +6,29 @@ import Icon from './Icon.jsx';
 
 export default function Hero() {
   const heroRef = useRef(null);
+  const portraitRef = useRef(null);
+  const [touchTilted, setTouchTilted] = useState(false);
+
+  const handlePortraitMove = (e) => {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const card = portraitRef.current;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const py = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    card.style.transform = `perspective(950px) rotateX(${(-py * 5).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg)`;
+  };
+
+  const handlePortraitLeave = () => {
+    if (portraitRef.current) portraitRef.current.style.transform = '';
+  };
+
+  const handlePortraitTouch = (e) => {
+    if (e.pointerType !== 'touch') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setTouchTilted((p) => !p);
+  };
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -84,7 +107,13 @@ export default function Hero() {
           </div>
 
           <div className="hero-reveal">
-            <figure className="hero-portrait-card mb-0">
+            <figure
+              ref={portraitRef}
+              className={`hero-portrait-card mb-0${touchTilted ? ' is-touch-tilted' : ''}`}
+              onPointerMove={handlePortraitMove}
+              onPointerLeave={handlePortraitLeave}
+              onPointerDown={handlePortraitTouch}
+            >
               <img
                 src={profile.profileImage}
                 srcSet="/profile-480.webp 480w, /profile-768.webp 768w, /profile.webp 1200w"

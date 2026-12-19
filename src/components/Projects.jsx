@@ -60,6 +60,17 @@ export default function Projects({ limit }) {
     tabRefs.current[nextIdx]?.focus();
   };
 
+  const handleCardMove = (e) => {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    card.style.setProperty('--card-x', `${x.toFixed(1)}px`);
+    card.style.setProperty('--card-y', `${y.toFixed(1)}px`);
+  };
+
   return (
     <section id="projects" className="band-graphite section-padding">
       <div className="container">
@@ -136,8 +147,9 @@ export default function Projects({ limit }) {
           <div className="project-showcase-list">
             {visibleProjects.map((project, index) => (
               <article
-                className={`project-editorial-row ${index % 2 === 1 ? 'is-reversed' : ''}`}
+                className={`project-editorial-row interactive-surface ${index % 2 === 1 ? 'is-reversed' : ''}`}
                 key={project.id}
+                onPointerMove={handleCardMove}
               >
                 <div className="project-media-col">
                   <Link to={`/projects/${project.id}`} aria-label={`Read ${project.title} case study`}>

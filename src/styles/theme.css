@@ -121,6 +121,49 @@ a {
   transition: width 60ms linear;
 }
 
+/* Global Fast Mouse Spotlight (60fps CSS var driven, zero re-renders) */
+.mouse-spotlight-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    460px circle at var(--mx, 50%) var(--my, 35%),
+    rgba(49, 91, 222, 0.08),
+    transparent 65%
+  );
+}
+
+.interactive-surface {
+  position: relative;
+}
+
+.interactive-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  background: radial-gradient(
+    300px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(49, 91, 222, 0.14),
+    transparent 65%
+  );
+}
+
+.interactive-surface:hover::after {
+  opacity: 1;
+}
+
+.hero-portrait-card {
+  transition: transform 180ms ease;
+}
+
+.hero-portrait-card.is-touch-tilted {
+  transform: perspective(950px) rotateX(2deg) rotateY(-3deg) scale(1.015);
+}
+
 /* Section Color Cadence (Intentional Light/Dark Rhythm) */
 .band-paper {
   --surface-bg: var(--paper);
